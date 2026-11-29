@@ -20,7 +20,7 @@ helm: prerequisites ## Install or upgrade ESO and the bitwarden-sdk-server (helm
 	$(WAIT_READY) -n $(NAMESPACE)
 
 olympians: ## Apply the machine account token (base/bitwarden.env) and the "bitwarden" ClusterSecretStore; waits for it
-	@test -f $(TOKEN_ENV) || { cp $(TOKEN_ENV).example $(TOKEN_ENV); chmod 600 $(TOKEN_ENV); }
+	@test -f $(TOKEN_ENV) || { umask 077; echo 'token=REPLACE_ME' > $(TOKEN_ENV); }
 	@! grep -q REPLACE_ME $(TOKEN_ENV) || { echo "put the Bitwarden machine account token in $(TOKEN_ENV); see README.md" >&2; exit 1; }
 	$(call kapply,overlays/olympians)
 	$(KUBECTL) wait clustersecretstore/bitwarden --for=condition=Ready --timeout=$(WAIT_TIMEOUT)
