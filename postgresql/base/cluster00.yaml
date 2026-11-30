@@ -5,7 +5,7 @@ metadata:
   name: cluster00
   namespace: db
 spec:
-  instances: 3
+  instances: 2
   postgresql:
     parameters:
       shared_buffers: "128MB"
