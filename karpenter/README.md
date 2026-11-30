@@ -63,6 +63,8 @@ talosctl -n <terraform worker IP> get machineconfig v1alpha1 -o jsonpath='{.spec
 
 Done 2026-11-30 after the rebuild onto pod CIDR `10.254.0.0/20`. A burst node joined with pod range `10.254.3.0/24` within 141 s, and consolidation removed it and its VM afterwards.
 
+Done again 2026-11-30 after a Talos reinstall (Proxmox untouched: token and templates still worked). Without `bws` on the laptop, `baseConfig` was saved to Bitwarden with a one-off PushSecret (`updatePolicy: Replace`, `deletionPolicy: None`) from a temporary Secret in `kube-system`. The value synced back through `karpenter-talos-values` matched by sha256, and then the PushSecret and temporary Secret were deleted. A pinned pod was Running on a burst node after 101 s. The spare NodeClaim showed up again.
+
 ## Spike, 2026-11-30
 Tested with a pod pinned to `burst` (`nodeSelector karpenter.sh/nodepool: burst`), while the NodePool carried a spike taint so nothing else could land there. The taint was removed afterwards the same day, so `burst` now takes any pending pod that doesn't fit on the Terraform workers:
 - **Scale-up.** VM 20000 was cloned on pve0 and joined as `burst-r4m5x` (`s1.2VCPU-8GB`, Talos v1.14.7, provider ID `proxmox://proxmox-home/20000`), with the pod Running after 101 s.
