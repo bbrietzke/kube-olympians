@@ -1,7 +1,7 @@
 include common.mk
 
 # Install order. Teardown runs in reverse.
-#   cilium               - CNI (Helm only) + LoadBalancer IP pool and L2 announcements on ens4f0
+#   cilium               - CNI (Helm only) + LoadBalancer IP pool and L2 announcements on eth0
 #   external-snapshotter - VolumeSnapshot CRDs + controller (rook's CSI snapshots use them)
 #   ceph-external        - Rook operator + ceph-csi for the Proxmox Ceph cluster (external mode); `olympians`, after external-secrets,
 #                          connects it (cephx keys from Bitwarden) and adds ceph-rbd-hdd (default) / ceph-rbd-ssd

@@ -29,7 +29,7 @@ Standard targets (only where the component supports them):
 
 | Component | Version | prerequisites | install | helm | olympians | Extra |
 |---|---|---|---|---|---|---|
-| cilium | 1.20.5 | — | — | ✅ (Helm only) | `default-lb-pool` (192.168.3.200–204) + `lan0-l2` L2 announcements on `ens4f0` | `uninstall-olympians` |
+| cilium | 1.20.5 | — | — | ✅ (Helm only) | `default-lb-pool` (192.168.3.200–204) + `lan0-l2` L2 announcements on `eth0` (Terraform workers only) | `uninstall-olympians` |
 | external-snapshotter | v8.7.0 | snapshot CRDs | snapshot-controller (kube-system) | no upstream chart | `ceph-rbd-hdd-snapclass` (default) + `ceph-rbd-ssd-snapclass` VolumeSnapshotClasses | |
 | rook (**retired**) | v1.21.2 | — | — | — | In-cluster Ceph from before the 2026-11-30 Proxmox rebuild. Not in the root Makefile; kept for reference only. Never install it next to ceph-external | |
 | ceph-external | Rook v1.21.3, external mode (Proxmox Ceph) | CRDs, common (namespace labeled PSA `privileged`), csi-operator | ✅ (operator only) | — | `CephCluster/rook-ceph-external` + mon endpoints + cephx keys (Bitwarden via External Secrets), default `ceph-rbd-hdd` (`pool-hdd`) + `ceph-rbd-ssd` (`pool-ssd`) | replaces rook (see `ceph-external/README.md`) |
@@ -60,8 +60,8 @@ Talos Linux v1.14, bootstrapped from `../talos_olympians`. Kubernetes v1.37.1, a
 | hera | 192.168.3.17 | worker | same as ares |
 
 - **Node labels.** Every node has `topology.kubernetes.io/region=HOME` and `topology.kubernetes.io/zone=olympians`. Talos sets them from `KubeNodeConfig.labels`, in `../talos_olympians/{worker,controlplane}.yaml`, with `labels-*.yaml` as the patches. The whole cluster is one zone, so zone-aware charts see a single failure domain; spreading across hosts still uses `kubernetes.io/hostname`. The workers' `node-role.kubernetes.io/worker` label is set with `make worker-roles`, not by Talos. On workers, Talos labels through the kubelet's credentials, and NodeRestriction forbids those from setting `node-role.kubernetes.io/*`. The update then fails as a whole and blocks the other labels too. Re-run `make worker-roles` after a worker is rebuilt.
-- Pod CIDR `10.254.0.0/22`, service CIDR `172.16.0.0/23`. Talos ships no CNI and no kube-proxy; Cilium replaces both and reaches the API through KubePrism (`localhost:7445`).
-- LoadBalancer IPs come from Cilium LB IPAM, `192.168.3.200–204`. The workers answer ARP for them on `ens4f0` (lan0). Traefik's Gateway is pinned to **`192.168.3.200`**, and Forgejo's SSH to **`192.168.3.201`**.
+- Pod CIDR `10.254.0.0/20` (a /24 per node, so 16 nodes including Karpenter's), service CIDR `172.16.0.0/23`, both set by `../proxmox-talos` (`pod_subnets`, `service_subnets`). Talos ships no CNI and no kube-proxy; Cilium replaces both and reaches the API through KubePrism (`localhost:7445`).
+- LoadBalancer IPs come from Cilium LB IPAM, `192.168.3.200–204`. The Terraform workers answer ARP for them on `eth0` (the VMs' virtio NIC; not Karpenter's burst nodes). Traefik's Gateway is pinned to **`192.168.3.200`**, and Forgejo's SSH to **`192.168.3.201`**.
 - Talos enforces Pod Security Admission, and only `kube-system` is exempt. Namespaces with privileged pods need `pod-security.kubernetes.io/enforce=privileged`. Rook's `rook-ceph` is labeled that way by `ceph-external`'s `prerequisites`, and so is `forgejo` (its runners' dind sidecar).
 
 ## Storage
@@ -149,7 +149,7 @@ These are deliberate deviations from the pinned upstream manifests. Keep them wh
 - **cilium** (`helm/values.yaml`): Talos settings (`cgroup.autoMount` off, explicit agent capabilities, KubePrism on `localhost:7445`), `kubeProxyReplacement`, `l2announcements` and `k8sClientRateLimit` 50/100.
 - **ceph-external** (`overlays/prerequisites`): Pod Security `privileged` labels on the `rook-ceph` namespace (the CSI node plugins need host access).
 - **certificateManager** (`overlays/install`): `--enable-gateway-api` and `--enable-certificate-owner-ref=true`, to match `helm/values.yaml`.
-- **traefik** (`helm/*.yaml`): `lbipam.cilium.io/ips: 192.168.3.200` on the Service. `postCertManager.yaml` also adds the `public` entrypoint (8100, `expose.internal` only, forwarded headers trusted from `10.254.0.0/22`) and the `traefik-internal` ClusterIP Service.
+- **traefik** (`helm/*.yaml`): `lbipam.cilium.io/ips: 192.168.3.200` on the Service. `postCertManager.yaml` also adds the `public` entrypoint (8100, `expose.internal` only, forwarded headers trusted from `10.254.0.0/20`) and the `traefik-internal` ClusterIP Service.
 - **postgresql**:
   - `shared_buffers: 256MB`. It must fit well inside the 2Gi memory limit.
   - Cold (`online: false`) volume-snapshot backups. They were chosen when there was no WAL archive, and they stay self-contained, so a snapshot restore never needs B2. With B2 archiving in place they could switch to hot (`online: true`), which avoids fencing a standby.

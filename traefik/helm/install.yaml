@@ -104,7 +104,7 @@ global:
   aliasHeadersStrategy: delete
 
 # Pin the LoadBalancer IP from Cilium LB IPAM (pool 192.168.3.200-204, cilium/base/lb-pool.yaml) so
-# DNS for *.faultycloud.xyz can point at a fixed address. Cilium answers ARP for it on ens4f0.
+# DNS for *.faultycloud.xyz can point at a fixed address. Cilium answers ARP for it on eth0.
 service:
   annotations:
     lbipam.cilium.io/ips: "192.168.3.200"

@@ -12,7 +12,7 @@ LAN ─► 192.168.3.200 (Cilium LB) ─► traefik :80/:443 (entrypoints web/we
 ## Keeping internal apps private
 - **The tunnel can only reach one Gateway.** `cloudflared` connects to the `public` entrypoint, which is not on the LoadBalancer. Only `traefik-public` has listeners on that port, so a request through the tunnel can never match a route attached to `traefik-gateway`, whatever `Host` header it carries.
 - **Opt-in, in two deliberate steps.** `traefik-public` accepts routes only from namespaces labeled `olympians/exposure=public`, and the route must name it in `parentRefs`.
-- **Visitor IPs.** The `public` entrypoint trusts `X-Forwarded-*` from the pod CIDR `10.254.0.0/22`, so apps see the visitor's address and `X-Forwarded-Proto: https`. `CF-Connecting-IP` is also passed through.
+- **Visitor IPs.** The `public` entrypoint trusts `X-Forwarded-*` from the pod CIDR `10.254.0.0/20`, so apps see the visitor's address and `X-Forwarded-Proto: https`. `CF-Connecting-IP` is also passed through.
 
 ## Exposing an app
 ```sh

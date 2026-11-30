@@ -57,9 +57,15 @@ talosctl -n <terraform worker IP> get machineconfig v1alpha1 -o jsonpath='{.spec
 # then put base.yaml's contents into the Bitwarden secret above and delete base.yaml.
 ```
 
+## After a cluster rebuild
+1. Regenerate `baseConfig` (above) and push it to Bitwarden. Then `make helm olympians`.
+2. The templates on Proxmox (VMs 1000–1002) survive a rebuild, and a fresh install reuses them.
+
+Done 2026-11-30 after the rebuild onto pod CIDR `10.254.0.0/20`. A burst node joined with pod range `10.254.3.0/24` within 141 s, and consolidation removed it and its VM afterwards.
+
 ## Spike, 2026-11-30
 Tested with a pod pinned to `burst` (`nodeSelector karpenter.sh/nodepool: burst`), while the NodePool carried a spike taint so nothing else could land there. The taint was removed afterwards the same day, so `burst` now takes any pending pod that doesn't fit on the Terraform workers:
 - **Scale-up.** VM 20000 was cloned on pve0 and joined as `burst-r4m5x` (`s1.2VCPU-8GB`, Talos v1.14.7, provider ID `proxmox://proxmox-home/20000`), with the pod Running after 101 s.
 - **Scale-down.** An empty node was tainted, drained and deleted 5 min after going idle, and its VM was destroyed. After the test pod was deleted, the last node went the same way. No VMs or per-VM cloud-init ISOs were left on Proxmox.
-- **Open: a spare node.** Karpenter launched a second, unneeded node (`burst-4rt7l`) 30 s after the first one registered but before it was initialized. Consolidation removed it, but it cost a VM for ~7 minutes. Not yet explained: the real allocatable was slightly below Karpenter's estimate (memory 7.27 vs 7.46 GiB) but still had room for the pod. Watch for it under real load.
+- **Open: a spare node.** Karpenter launched a second, unneeded node (`burst-4rt7l`) 30 s after the first one registered but before it was initialized. Consolidation removed it, but it cost a VM for ~7 minutes. Not yet explained: the real allocatable was slightly below Karpenter's estimate (memory 7.27 vs 7.46 GiB) but still had room for the pod. **Reproduced** on the rebuilt cluster the same day (two NodeClaims for one pinned pod), so it's systematic, not a fluke.
 - **Cosmetic.** The provider mangles dots in `imageName` (stored as `talos-v1-1443…2.14.7-…qcow2`).

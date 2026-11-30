@@ -28,7 +28,7 @@ helm: ## Install or upgrade Cilium with Helm (helm/values.yaml); waits for the a
 		-n $(NAMESPACE) -f helm/values.yaml --wait
 	$(wait_cilium)
 
-olympians: ## Apply the LoadBalancer IP pool (192.168.3.200-204) and the L2 announcement policy (ens4f0)
+olympians: ## Apply the LoadBalancer IP pool (192.168.3.200-204) and the L2 announcement policy (eth0)
 	$(call wait_accepts,$(KUSTOMIZE) build overlays/olympians)
 	$(call kapply,overlays/olympians)
 

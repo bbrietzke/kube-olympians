@@ -16,7 +16,7 @@
 | Image | `ghcr.io/pocket-id/pocket-id:v2.19.3-distroless`, pinned by digest. Runs as UID 65532 with a read-only root filesystem, and has no shell. |
 | Data | The `pocketid` database in CloudNativePG **cluster00**, through a `DatabaseRole` and a `Database` in `base/database.yaml` (the same pattern as harbor and forgejo). `FILE_BACKEND=database` puts uploads there too, so the pod keeps no state, and users, passkeys and clients are covered by cluster00's snapshot and B2 backups. |
 | Exposure | The HTTPRoute is on `traefik-public` (Cloudflare tunnel), in `overlays/public`, separate from the rest. |
-| Client IPs | `TRUST_PROXY=10.254.0.0/22` (Traefik is a pod) and `TRUSTED_PLATFORM=CF-Connecting-IP` |
+| Client IPs | `TRUST_PROXY=10.254.0.0/20` (Traefik is a pod) and `TRUSTED_PLATFORM=CF-Connecting-IP` |
 | Settings | Environment variables in `base/config.yaml`. Everything under "Application Configuration" (signups, SMTP, session length) is set in the admin UI and stored in the database. |
 | Email | None configured. Add users in the admin UI and send them the one-time setup link it generates. |
 
