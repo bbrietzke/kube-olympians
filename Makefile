@@ -13,6 +13,7 @@ include common.mk
 #   forgejo              - git forge + Actions runners; manual (`make -C forgejo helm runners`), needs cluster00 + traefik postCertManager
 #   monitoring           - kube-prometheus-stack (Prometheus, Alertmanager, Grafana), LAN only; manual (`make -C monitoring helm`)
 #   opencost             - cost allocation (cloud-equivalent prices) exported to Prometheus/Grafana; manual (`make -C opencost helm`), needs monitoring
+#   karpenter            - Karpenter + Proxmox provider: burst Talos worker VMs on pve0-2 (NodePool `burst`, max 16 vCPU / 64 GiB); manual (`make -C karpenter helm olympians`), needs external-secrets
 #   gpu-operator         - NVIDIA GPU Operator for the workers' RTX 3050s (driver from Talos extensions); manual (`make -C gpu-operator helm smoke-test`)
 #   cost-centers         - cost-center labels on namespaces the repo doesn't create, plus a warn-only label policy (chargeback); `make -C cost-centers olympians check`
 #   cloudflared          - Cloudflare Tunnel to the traefik-public Gateway (brietzke.me); manual (`make -C cloudflared olympians`), needs traefik postCertManager
@@ -50,6 +51,7 @@ helm: ## Install every component with Helm where a chart exists (kustomize other
 # Remove it on purpose with `make -C cilium uninstall-helm`.
 
 uninstall: ## Tear down everything installed by `make install` (except Cilium)
+	-$(MAKE) -C karpenter uninstall-helm
 	-$(MAKE) -C opencost uninstall-helm
 	-$(MAKE) -C monitoring uninstall-helm
 	-$(MAKE) -C brietzke-video uninstall
@@ -67,6 +69,7 @@ uninstall: ## Tear down everything installed by `make install` (except Cilium)
 	-$(MAKE) -C cilium uninstall-olympians
 
 uninstall-helm: ## Tear down everything installed by `make helm` (except Cilium)
+	-$(MAKE) -C karpenter uninstall-helm
 	-$(MAKE) -C opencost uninstall-helm
 	-$(MAKE) -C monitoring uninstall-helm
 	-$(MAKE) -C brietzke-video uninstall

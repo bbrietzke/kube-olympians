@@ -54,6 +54,7 @@ Seven Secrets exist **only in the cluster**, because their `.env` files are gone
 | brietzke-auth | `pocketid-db-credentials` (db), `pocket-id-secrets` | `db/pocketid-db-credentials/password`, `pocket-id/pocket-id-secrets/ENCRYPTION_KEY` |
 | brietzke-video | `mirotalk-secrets` | `mirotalk/mirotalk-secrets/{API_KEY_SECRET,SESSION_SECRET,OIDC_CLIENT_ID,OIDC_CLIENT_SECRET}` |
 | ceph-external | `rook-ceph-mon`, `rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}` | `rook-ceph/rook-ceph-mon/ceph-secret`, `rook-ceph/rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}/userKey` |
+| karpenter | `karpenter-provider-proxmox` (kube-system), `karpenter-talos-values` (kube-system) | `kube-system/karpenter-provider-proxmox/token_secret`, `kube-system/karpenter-talos-values/baseConfig` |
 | cloudflared | `cloudflared-tunnel-token` | `cloudflared/cloudflared-tunnel-token/TUNNEL_TOKEN` |
 | monitoring | `grafana-admin`, `alertmanager-pushover` | `monitoring/grafana-admin/{admin-user,admin-password}`, `monitoring/alertmanager-pushover/{user_key,token}` |
 
