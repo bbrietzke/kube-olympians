@@ -53,6 +53,7 @@ Seven Secrets exist **only in the cluster**, because their `.env` files are gone
 | forgejo | `forgejo-db-credentials` (db), `forgejo-database`, `forgejo-admin`, `forgejo-runner` | `db/forgejo-db-credentials/password`, `forgejo/forgejo-admin/{username,password}`, `forgejo/forgejo-runner/{token,uuid}-{0,1}` |
 | brietzke-auth | `pocketid-db-credentials` (db), `pocket-id-secrets` | `db/pocketid-db-credentials/password`, `pocket-id/pocket-id-secrets/ENCRYPTION_KEY` |
 | brietzke-video | `mirotalk-secrets` | `mirotalk/mirotalk-secrets/{API_KEY_SECRET,SESSION_SECRET,OIDC_CLIENT_ID,OIDC_CLIENT_SECRET}` |
+| ceph-external | `rook-ceph-mon`, `rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}` | `rook-ceph/rook-ceph-mon/ceph-secret`, `rook-ceph/rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}/userKey` |
 | cloudflared | `cloudflared-tunnel-token` | `cloudflared/cloudflared-tunnel-token/TUNNEL_TOKEN` |
 | monitoring | `grafana-admin`, `alertmanager-pushover` | `monitoring/grafana-admin/{admin-user,admin-password}`, `monitoring/alertmanager-pushover/{user_key,token}` |
 

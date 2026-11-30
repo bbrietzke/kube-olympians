@@ -39,7 +39,7 @@ prometheus:
     storageSpec:
       volumeClaimTemplate:
         spec:
-          storageClassName: rook-ceph-ssd
+          storageClassName: ceph-rbd-ssd
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:
@@ -96,7 +96,7 @@ alertmanager:
     storage:
       volumeClaimTemplate:
         spec:
-          storageClassName: rook-ceph-ssd
+          storageClassName: ceph-rbd-ssd
           accessModes: ["ReadWriteOnce"]
           resources:
             requests:
@@ -132,7 +132,7 @@ grafana:
   # Users, saved dashboards and settings. Dashboards from the chart come from ConfigMaps (sidecar).
   persistence:
     enabled: true
-    storageClassName: rook-ceph-ssd
+    storageClassName: ceph-rbd-ssd
     size: 5Gi
   # The volume is ReadWriteOnce, so the old pod must stop before the new one starts.
   deploymentStrategy:

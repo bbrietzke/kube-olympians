@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+metadata:
+  name: ceph-external-base-kustomization
+resources:
+  - cephcluster.yaml
+  - mon-endpoints.yaml
+  - external-secrets.yaml
+  - storageclasses.yaml

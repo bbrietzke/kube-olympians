@@ -17,7 +17,7 @@
 | Web UI | HTTPRoute `forgejo` on `traefik-gateway`. TLS (wildcard certificate) and the HTTP→HTTPS redirect happen at the Gateway. |
 | Git over SSH | Service `forgejo-ssh`, a LoadBalancer on **192.168.3.201:22** (Cilium LB IPAM, pinned with `lbipam.cilium.io/ips`), forwarding to the container's port 2222. Clone URLs use **`git-ssh.faultycloud.xyz`**, because the LAN wildcard `*.faultycloud.xyz` points at Traefik (`.200`), which doesn't serve SSH. That name needs its own DNS record: `address=/git-ssh.faultycloud.xyz/192.168.3.201` in dnsmasq (more specific than the wildcard, so it wins). |
 | Database | `forgejo` database in CloudNativePG **cluster00**, through a `DatabaseRole` and a `Database` (`base/`). Covered by cluster00's snapshot and B2 backups. cluster00 itself is not modified. |
-| Repositories, attachments | 20Gi `rook-ceph-ssd` PVC `gitea-shared-storage` (kept on uninstall). SSD rather than the default SMR HDD class, because git does lots of small random I/O. |
+| Repositories, attachments | 20Gi `ceph-rbd-ssd` PVC `gitea-shared-storage` (kept on uninstall). SSD rather than the default SMR HDD class, because git does lots of small random I/O. |
 | Cache / sessions / queue | Memory cache, sessions in the database, LevelDB queue. No Redis, because it's a single replica. |
 | Accounts | `DISABLE_REGISTRATION: true`, so the admin creates users. The admin is created once (`passwordMode: initialOnlyNoReset`), so a password changed in the UI sticks. |
 | Packages | Off. Container images go to Harbor. |

@@ -3,7 +3,8 @@ include common.mk
 # Install order. Teardown runs in reverse.
 #   cilium               - CNI (Helm only) + LoadBalancer IP pool and L2 announcements on ens4f0
 #   external-snapshotter - VolumeSnapshot CRDs + controller (rook's CSI snapshots use them)
-#   rook                 - Ceph cluster, hdd-pool / ssd-pool and their StorageClasses (rook-ceph-hdd is the default)
+#   ceph-external        - Rook operator + ceph-csi for the Proxmox Ceph cluster (external mode); `olympians`, after external-secrets,
+#                          connects it (cephx keys from Bitwarden) and adds ceph-rbd-hdd (default) / ceph-rbd-ssd
 #   traefik              - Gateway API CRDs + Traefik ingress / gateway
 #   certificateManager   - cert-manager, then (after external-secrets) the letsencrypt-dns01 ClusterIssuer (needs the Gateway API CRDs)
 #   external-secrets     - External Secrets Operator + Bitwarden Secrets Manager: every Secret below comes from Bitwarden (token in external-secrets/base/bitwarden.env)
@@ -26,20 +27,22 @@ include common.mk
 install: ## Install every component with kustomize (Cilium with Helm), then apply the olympians config
 	$(MAKE) -C cilium helm olympians
 	$(MAKE) -C external-snapshotter install olympians
-	$(MAKE) -C rook install olympians
+	$(MAKE) -C ceph-external install
 	$(MAKE) -C traefik install
 	$(MAKE) -C certificateManager install
 	$(MAKE) -C external-secrets helm olympians
+	$(MAKE) -C ceph-external olympians
 	$(MAKE) -C certificateManager olympians
 	$(MAKE) -C postgresql install
 
 helm: ## Install every component with Helm where a chart exists (kustomize otherwise)
 	$(MAKE) -C cilium helm olympians
 	$(MAKE) -C external-snapshotter install olympians
-	$(MAKE) -C rook helm olympians
+	$(MAKE) -C ceph-external install   # no Helm route
 	$(MAKE) -C traefik helm
 	$(MAKE) -C certificateManager helm
 	$(MAKE) -C external-secrets helm olympians
+	$(MAKE) -C ceph-external olympians
 	$(MAKE) -C certificateManager olympians
 	$(MAKE) -C postgresql helm
 
@@ -59,7 +62,7 @@ uninstall: ## Tear down everything installed by `make install` (except Cilium)
 	-$(MAKE) -C external-secrets uninstall-helm
 	-$(MAKE) -C certificateManager uninstall
 	-$(MAKE) -C traefik uninstall
-	-$(MAKE) -C rook uninstall
+	-$(MAKE) -C ceph-external uninstall
 	-$(MAKE) -C external-snapshotter uninstall
 	-$(MAKE) -C cilium uninstall-olympians
 
@@ -76,7 +79,7 @@ uninstall-helm: ## Tear down everything installed by `make helm` (except Cilium)
 	-$(MAKE) -C external-secrets uninstall-helm
 	-$(MAKE) -C certificateManager uninstall-helm
 	-$(MAKE) -C traefik uninstall-helm
-	-$(MAKE) -C rook uninstall-helm
+	-$(MAKE) -C ceph-external uninstall
 	-$(MAKE) -C external-snapshotter uninstall
 	-$(MAKE) -C cilium uninstall-olympians
 

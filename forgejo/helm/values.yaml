@@ -15,7 +15,7 @@ persistence:
   size: 20Gi
   # SSD, not the default hdd class: those are SMR drives, and git and the web UI do lots of
   # small random I/O.
-  storageClass: rook-ceph-ssd
+  storageClass: ceph-rbd-ssd
   accessModes: [ReadWriteOnce]
 
 httpRoute:

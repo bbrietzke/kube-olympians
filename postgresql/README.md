@@ -1,10 +1,10 @@
 # PostgreSQL — Backups
 
-`cluster00` (namespace `db`) is a three-instance CloudNativePG cluster on the `rook-ceph-ssd` StorageClass. It has two independent kinds of backup:
+`cluster00` (namespace `db`) is a three-instance CloudNativePG cluster on the `ceph-rbd-ssd` StorageClass. It has two independent kinds of backup:
 
 | | Volume snapshots | Backblaze B2 (Barman Cloud plugin) |
 | --- | --- | --- |
-| What | CSI snapshot of one instance's 64Gi data volume (`rook-ceph-snapclass`) | Continuous WAL archive plus base backups in `s3://bbrietzke-backups/kube-olympians/postgresql/cluster00/` |
+| What | CSI snapshot of one instance's 64Gi data volume (`ceph-rbd-ssd-snapclass`) | Continuous WAL archive plus base backups in `s3://bbrietzke-backups/kube-olympians/postgresql/cluster00/` |
 | Schedule | Daily 03:00 UTC (`cluster00-daily`) | WAL continuously (within minutes); base backup Sundays 04:00 UTC (`cluster00-b2-weekly`) |
 | Restores to | The moment of a snapshot | **Any point in time** within the last 30 days |
 | Survives | Mistakes and bad writes | Also the loss of Ceph or of the whole cluster |
@@ -36,7 +36,7 @@ spec:
   backup:
     target: prefer-standby
     volumeSnapshot:
-      className: rook-ceph-snapclass
+      className: ceph-rbd-ssd-snapclass
       online: false                 # cold
       snapshotOwnerReference: backup
 ```
@@ -103,7 +103,7 @@ metadata:
   namespace: db
 spec:
   instances: 1
-  storage: {size: 64Gi, storageClass: rook-ceph-ssd}    # at least the snapshot's RESTORESIZE
+  storage: {size: 64Gi, storageClass: ceph-rbd-ssd}    # at least the snapshot's RESTORESIZE
   bootstrap:
     recovery:
       volumeSnapshots:
@@ -190,7 +190,7 @@ metadata:
   namespace: db
 spec:
   instances: 1
-  storage: {size: 64Gi, storageClass: rook-ceph-ssd}
+  storage: {size: 64Gi, storageClass: ceph-rbd-ssd}
   bootstrap:
     recovery:
       source: b2

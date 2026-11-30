@@ -15,9 +15,9 @@
 | Chart / version | `goharbor/harbor` chart **1.19.4**, with every image overridden to Harbor **v2.16.0** |
 | Exposure | `expose.type: route`: an HTTPRoute `harbor-route` on `traefik-gateway`. TLS ends at the Gateway (wildcard `*.faultycloud.xyz` certificate), and HTTP is redirected to HTTPS there. |
 | Database | The `harbor` database in CloudNativePG **cluster00** (`db` namespace), so it's covered by cluster00's snapshot and Backblaze B2 backups |
-| Cache / job queue | Harbor's internal Valkey (StatefulSet, 1Gi `rook-ceph-hdd`) |
-| Image layers | 100Gi `rook-ceph-hdd` PVC (`harbor-registry`, filesystem storage) |
-| Other volumes | Job logs 1Gi, Trivy DB 5Gi, all `rook-ceph-hdd` (the default class) |
+| Cache / job queue | Harbor's internal Valkey (StatefulSet, 1Gi `ceph-rbd-hdd`) |
+| Image layers | 100Gi `ceph-rbd-hdd` PVC (`harbor-registry`, filesystem storage) |
+| Other volumes | Job logs 1Gi, Trivy DB 5Gi, all `ceph-rbd-hdd` (the default class) |
 | Scanner | Trivy, enabled |
 
 **Why v2.16.0 images on a 2.15 chart.**

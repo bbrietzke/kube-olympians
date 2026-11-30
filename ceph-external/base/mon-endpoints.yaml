@@ -1,0 +1,12 @@
+# The Proxmox Ceph mons, as Rook's import-external-cluster.sh writes them. Not secret.
+# Rook adds its own keys (csi-cluster-config-json, externalMons, outOfQuorum); server-side apply
+# only owns the three below.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rook-ceph-mon-endpoints
+  namespace: rook-ceph
+data:
+  data: pve0=192.168.3.11:6789,pve1=192.168.3.13:6789,pve2=192.168.3.17:6789
+  maxMonId: "2"
+  mapping: '{"node":{}}'

@@ -53,8 +53,8 @@ metadata:
   name: cnpg-system
   labels: {cost-center: platform}
 ---
-# Created by `make -C rook helm` / `make -C traefik helm` on the Helm routes; the kustomize routes'
-# own namespace manifests carry the same label.
+# rook-ceph is created by `make -C ceph-external prerequisites`, whose manifest carries the same label;
+# traefik by `make -C traefik helm` on the Helm route (the kustomize route's manifest carries it too).
 apiVersion: v1
 kind: Namespace
 metadata:

@@ -7,7 +7,7 @@
 #
 # Exposure: an HTTPRoute on traefik-gateway (TLS ends at the Gateway, wildcard *.faultycloud.xyz).
 # Database: the "harbor" database in the CloudNativePG cluster00 (db namespace).
-# Cache/queue: Harbor's internal Valkey. Storage: rook-ceph-hdd PVCs (the default class).
+# Cache/queue: Harbor's internal Valkey. Storage: ceph-rbd-hdd PVCs (the default class).
 
 externalURL: https://harbor.faultycloud.xyz
 
@@ -52,17 +52,17 @@ persistence:
     type: filesystem
   persistentVolumeClaim:
     registry:
-      storageClass: rook-ceph-hdd
+      storageClass: ceph-rbd-hdd
       size: 100Gi
     jobservice:
       jobLog:
-        storageClass: rook-ceph-hdd
+        storageClass: ceph-rbd-hdd
         size: 1Gi
     redis:
-      storageClass: rook-ceph-hdd
+      storageClass: ceph-rbd-hdd
       size: 1Gi
     trivy:
-      storageClass: rook-ceph-hdd
+      storageClass: ceph-rbd-hdd
       size: 5Gi
 
 metrics:

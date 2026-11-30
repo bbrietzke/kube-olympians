@@ -1,0 +1,19 @@
+# The Proxmox Ceph cluster (fsid e9207d8d-…-019f01ab33a2), consumed by Rook in external mode.
+# Rook runs no mons, mgrs or OSDs here: it reads the connection info from ConfigMap
+# rook-ceph-mon-endpoints and Secret rook-ceph-mon (both in this namespace) and hands it to
+# ceph-csi. clusterID in the StorageClasses is this namespace, rook-ceph.
+apiVersion: ceph.rook.io/v1
+kind: CephCluster
+metadata:
+  name: rook-ceph-external
+  namespace: rook-ceph
+spec:
+  external:
+    enable: true
+  crashCollector:
+    disable: true
+  healthCheck:
+    daemonHealth:
+      mon:
+        disabled: false
+        interval: 45s

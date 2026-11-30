@@ -19,7 +19,7 @@ Prometheus, Alertmanager and Grafana from [kube-prometheus-stack](https://github
 | Part | Choice |
 | --- | --- |
 | Namespace | `monitoring`, Pod Security `privileged`: node-exporter needs the host network, PID namespace and root filesystem. Labeled for `traefik-gateway`. |
-| Prometheus | 30 days of retention, capped at 45 GB, on a 50Gi `rook-ceph-ssd` volume. The TSDB's small random writes would be slow on the SMR HDDs. |
+| Prometheus | 30 days of retention, capped at 45 GB, on a 50Gi `ceph-rbd-ssd` volume. The TSDB's small random writes would be slow on the SMR HDDs. |
 | Discovery | `*SelectorNilUsesHelmValues: false`: Prometheus picks up **every** ServiceMonitor, PodMonitor, Probe, ScrapeConfig and PrometheusRule in the cluster, not just the chart's own. Other components can ship their own monitors. |
 | Alertmanager | 2Gi on SSD. Notifies **Pushover** (see below). |
 | Grafana | 5Gi on SSD for users and saved dashboards, with `Recreate` because the volume is ReadWriteOnce. The admin login comes from Bitwarden (`monitoring/grafana-admin/{admin-user,admin-password}`, ExternalSecret `grafana-admin`). `make password` prints it. The chart's 25 dashboards and both data sources are provisioned automatically. |

@@ -4,7 +4,7 @@
 # self-consistent without a WAL archive. The primary keeps serving throughout.
 # CNPG has no retention for snapshot backups: old ones must be deleted by hand (or by a pruning job).
 # Deleting a Backup deletes its VolumeSnapshot (snapshotOwnerReference: backup), and
-# rook-ceph-snapclass's deletionPolicy: Delete then removes the Ceph snapshot too.
+# ceph-rbd-ssd-snapclass's deletionPolicy: Delete then removes the Ceph snapshot too.
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:

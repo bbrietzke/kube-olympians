@@ -102,7 +102,7 @@ snapshots: ## List cluster00's backups (snapshot and B2, scheduled and ad-hoc), 
 
 comma := ,
 
-# Deleting the Cluster deletes its PVCs, and rook-ceph-ssd's Delete reclaim policy removes the
+# Deleting the Cluster deletes its PVCs, and ceph-rbd-ssd's Delete reclaim policy removes the
 # RBD images with them: uninstall destroys the database data. Deleting the db namespace also
 # deletes every Backup and VolumeSnapshot in it, so the snapshot backups go too. Backups in
 # Backblaze B2 are NOT touched by uninstall; they expire through the ObjectStore retention only

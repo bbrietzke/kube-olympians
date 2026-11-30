@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+metadata:
+  name: ceph-external-install-kustomization
+namespace: rook-ceph
+# The Rook operator only. There is no in-cluster Ceph: the CephCluster in base/ is external.
+resources:
+- https://raw.githubusercontent.com/rook/rook/refs/tags/v1.21.3/deploy/examples/operator.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/managed-by: kustomize

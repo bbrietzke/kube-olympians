@@ -11,7 +11,7 @@ spec:
       shared_buffers: "128MB"
   storage:
     size: 20Gi
-    storageClass: rook-ceph-ssd
+    storageClass: ceph-rbd-ssd
   resources:
     requests:
       memory: "512Mi"
