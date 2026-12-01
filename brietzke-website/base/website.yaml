@@ -32,7 +32,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: nginx
-          image: harbor.faultycloud.xyz/library/brietzke-me
+          image: harbor.faultycloud.xyz/brietzke-me/website
           ports:
             - name: http
               containerPort: 8080

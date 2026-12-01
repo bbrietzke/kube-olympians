@@ -4,7 +4,7 @@ include ../common.mk
 # brietzke-me namespace are named "website".
 
 NAMESPACE := brietzke-me
-IMAGE     := harbor.faultycloud.xyz/library/brietzke-me
+IMAGE     := harbor.faultycloud.xyz/brietzke-me/website
 OVERLAY   := overlays/olympians
 
 .PHONY: deploy olympians uninstall

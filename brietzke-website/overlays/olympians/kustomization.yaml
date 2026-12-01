@@ -9,9 +9,9 @@ resources:
 # The deployed site version. `make deploy TAG=<sha12>` rewrites newTag and applies;
 # commit the change so git records what is live.
 images:
-- name: harbor.faultycloud.xyz/library/brietzke-me
-  newName: harbor.faultycloud.xyz/library/brietzke-me
-  newTag: 97f473e477df
+- name: harbor.faultycloud.xyz/brietzke-me/website
+  newName: harbor.faultycloud.xyz/brietzke-me/website
+  newTag: cc64815e1307
 
 labels:
 - pairs:
