@@ -29,6 +29,21 @@ Karpenter only manages nodes that have a NodeClaim. The control plane and the Te
 
 **Keep the kubelet image in `base/talos-user-data.yaml` in step with the cluster's Kubernetes version** (`ghcr.io/siderolabs/kubelet:v1.37.0` now). It isn't part of `baseConfig`.
 
+## Metrics
+The controller serves Prometheus metrics on `:8080/metrics`. `metrics.enabled` in `helm/values.yaml` only names the port. The chart has no ServiceMonitor, so `base/podmonitor.yaml` scrapes it every 30s as job `kube-system/karpenter`.
+
+They feed the **Karpenter** row of Grafana's **Capacity / Nodes (olympians)** dashboard (`monitoring/hack/gen-capacity-dashboard.py`):
+- burst CPU and memory against the NodePool's limits
+- NodeClaims created against nodes registered, which makes the spare-NodeClaim issue below visible
+- removals by reason
+- pods waiting for a node, and pod bind time
+- Proxmox API calls and errors
+
+- **Counters restart from zero** whenever the controller restarts, for example on a Helm upgrade.
+- **The first event of each kind after a restart goes uncounted.** Karpenter only creates a counter series when its event first happens, and Prometheus's `increase()` can't see the jump from "no series" to 1. That includes each new removal reason. Tested on 2026-12-01, right after a restart: one launch-and-removal cycle created 2 NodeClaims and registered 1 node, but the graphs showed 1 and 0. The "never became nodes" tile is still right, because it's a difference and both counts miss the same first event.
+- **Bind time:** the p99 time from pod creation to bound was 115 s, with the test pod Running after 101 s.
+- `NodeClaimNotFoundError` on Delete or Get is harmless: the VM was already gone.
+
 ## Proxmox access
 Created 2026-11-30 through the Proxmox API (equivalent `pveum`):
 ```sh

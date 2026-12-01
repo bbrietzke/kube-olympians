@@ -7,3 +7,5 @@ resources:
   - proxmox-template.yaml
   - nodeclass.yaml
   - nodepool.yaml
+  # Prometheus scrape of the controller (metrics enabled in helm/values.yaml).
+  - podmonitor.yaml

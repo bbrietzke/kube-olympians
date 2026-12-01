@@ -244,6 +244,93 @@ panels[-1]["targets"].append(target(f'sum(kube_pod_status_phase{{{KSM},phase="Pe
                                     "pending pods", ref="B"))
 
 
+# --- Karpenter (its own metrics, scraped by karpenter/base/podmonitor.yaml) ------------------------------
+# Counters reset when the controller restarts; increase() handles that.
+KJ = 'job="kube-system/karpenter"'
+POOL_CPU = f'sum(karpenter_nodepools_usage{{{KJ},nodepool="burst",resource_type="cpu"}})'
+POOL_CPU_LIMIT = f'sum(karpenter_nodepools_limit{{{KJ},nodepool="burst",resource_type="cpu"}})'
+POOL_MEM = f'sum(karpenter_nodepools_usage{{{KJ},nodepool="burst",resource_type="memory"}})'
+POOL_MEM_LIMIT = f'sum(karpenter_nodepools_limit{{{KJ},nodepool="burst",resource_type="memory"}})'
+CLAIMS = f"sum(increase(karpenter_nodeclaims_created_total{{{KJ}}}[$lookback]))"
+NODES = f"sum(increase(karpenter_nodes_created_total{{{KJ}}}[$lookback]))"
+# NodeClaimNotFoundError on Delete/Get only means the VM was already gone: not a Proxmox problem.
+API_ERRORS = f'sum(increase(karpenter_cloudprovider_errors_total{{{KJ},error!="NodeClaimNotFoundError"}}[$lookback]))'
+
+
+def ts(pid, title, targets, x, y, w, desc, unit="none", h=8, bars=False, overrides=None):
+    custom = {"fillOpacity": 60 if bars else 10, "drawStyle": "bars" if bars else "line",
+              "stacking": {"mode": "none"}, "showPoints": "never"}
+    return {
+        "id": pid, "type": "timeseries", "title": title, "datasource": DS, "description": desc,
+        "gridPos": {"h": h, "w": w, "x": x, "y": y},
+        "targets": targets,
+        "fieldConfig": {"defaults": {"unit": unit, "min": 0, "custom": custom,
+                                     "color": {"mode": "palette-classic"}},
+                        "overrides": overrides or []},
+        "options": {"legend": {"displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"]},
+                    "tooltip": {"mode": "multi", "sort": "desc"}},
+    }
+
+
+DASHED_RED = [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}},
+              {"id": "custom.lineStyle", "value": {"fill": "dash", "dash": [10, 10]}}]
+COUNT_STEPS = [{"color": "green", "value": None}, {"color": "orange", "value": 1}]
+
+panels += [
+    row(104, "Karpenter: burst NodePool (Karpenter's own metrics)", 51),
+    stat(40, "Burst CPU in use", ratio(POOL_CPU, POOL_CPU_LIMIT), 0, 52,
+         "vCPU of the burst nodes Karpenter has provisioned / the NodePool's CPU limit (16). At 100%, "
+         "Karpenter can't add nodes and pending pods stay pending.", w=5),
+    stat(41, "Burst memory in use", ratio(POOL_MEM, POOL_MEM_LIMIT), 5, 52,
+         "Memory of the provisioned burst nodes / the NodePool's memory limit (64 GiB).", w=5),
+    stat(42, "Launches that never became nodes ($lookback)", f"clamp_min({CLAIMS} - {NODES}, 0)", 10, 52,
+         "NodeClaims created minus nodes registered over $lookback. Each is a VM Karpenter launched but "
+         "removed (or is still starting) before it joined: the 'spare NodeClaim' issue in karpenter/README.md. "
+         "A node that is still booting counts here for a minute or two.",
+         unit="none", steps=COUNT_STEPS, w=5, no_value="0"),
+    stat(43, "Proxmox API errors ($lookback)", f"{API_ERRORS} or vector(0)", 15, 52,
+         "Failed Proxmox API calls, not counting 'NodeClaim not found' (the VM was already gone). "
+         "Breakdown in the graph below.",
+         unit="none", steps=[{"color": "green", "value": None}, {"color": "red", "value": 1}], w=5),
+    stat(44, "Pods Karpenter can't place", f'max(karpenter_scheduler_unschedulable_pods_count{{{KJ}}}) or vector(0)',
+         20, 52, "Pods Karpenter found no way to schedule, even with a new node: they don't fit any instance "
+         "type, or the NodePool's limits are reached.",
+         unit="none", steps=[{"color": "green", "value": None}, {"color": "red", "value": 1}], w=4),
+    ts(45, "Burst pool: provisioned vs limit (vCPU)", [
+        target(POOL_CPU, "provisioned vCPU"),
+        target(POOL_CPU_LIMIT, "limit", ref="B"),
+    ], 0, 57, 12, "vCPU of the burst nodes over time; the dashed red line is the NodePool's limit.",
+        overrides=[{"matcher": {"id": "byName", "options": "limit"}, "properties": DASHED_RED}]),
+    ts(46, "Burst node lifecycle (per hour)", [
+        target(f"sum(increase(karpenter_nodeclaims_created_total{{{KJ}}}[1h]))", "NodeClaims created"),
+        target(f"sum(increase(karpenter_nodes_created_total{{{KJ}}}[1h]))", "nodes registered", ref="B"),
+        target(f"sum by (reason) (increase(karpenter_nodeclaims_disrupted_total{{{KJ}}}[1h]))", "removed: {{reason}}",
+               ref="C"),
+    ], 12, 57, 12, "Per hour: NodeClaims Karpenter created, nodes that actually registered, and NodeClaims "
+                   "removed by reason (empty, underutilized, drifted, expired). More created than registered = "
+                   "VMs launched that never joined.", bars=True),
+    ts(47, "Pods waiting for a node", [
+        target(f"max(karpenter_scheduler_queue_depth{{{KJ},controller=\"provisioner\"}}) or vector(0)",
+               "waiting for Karpenter"),
+        target(f'max(karpenter_scheduler_unschedulable_pods_count{{{KJ}}}) or vector(0)', "can't be placed", ref="B"),
+    ], 0, 65, 12, "Pods queued for Karpenter's provisioner, and pods it can't place on any new node."),
+    ts(48, "Time from pod creation to bound (p99 / p90, 1h)", [
+        target(f"histogram_quantile(0.99, sum by (le) (rate(karpenter_pods_bound_duration_seconds_bucket{{{KJ}}}[1h])))",
+               "p99"),
+        target(f"histogram_quantile(0.90, sum by (le) (rate(karpenter_pods_bound_duration_seconds_bucket{{{KJ}}}[1h])))",
+               "p90", ref="B"),
+    ], 12, 65, 12, "Every pod in the cluster, as Karpenter sees them. Most bind in milliseconds; pods that "
+                   "waited for a new burst node show up in the tail (about 100-140 s each).", unit="s"),
+    ts(49, "Proxmox API calls and errors (per hour)", [
+        target(f"sum by (method) (increase(karpenter_cloudprovider_duration_seconds_count{{{KJ}}}[1h]))",
+               "calls: {{method}}"),
+        target(f"sum by (method, error) (increase(karpenter_cloudprovider_errors_total{{{KJ}}}[1h]))",
+               "error: {{method}} {{error}}", ref="B"),
+    ], 0, 73, 24, "Calls from Karpenter's Proxmox provider by method, and errors by method and type. "
+                  "NodeClaimNotFoundError means the VM was already gone and is harmless.", h=7, bars=True),
+]
+
+
 def custom_var(name, label, options, default):
     """options: list of (text, value)."""
     opts = [{"text": t, "value": v, "selected": t == default} for t, v in options]

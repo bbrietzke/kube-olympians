@@ -16,3 +16,9 @@ affinity:
 settings:
   # No CPU overcommit: a 4-vCPU instance type gets 4 host cores' worth of scheduling.
   cpuOvercommitRatio: 1
+
+# Prometheus metrics on :8080/metrics. The controller serves them either way; enabling names the
+# container port "metrics", which base/podmonitor.yaml scrapes (the chart has no ServiceMonitor).
+metrics:
+  enabled: true
+  port: 8080
