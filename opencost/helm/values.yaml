@@ -31,25 +31,33 @@ opencost:
       limits:
         memory: 1Gi
 
-  # Prices: cloud-equivalent, i.e. OpenCost's own defaults (configs/default.json: GCP us-central1
-  # list prices), set explicitly because the chart's example costModel is deliberately inflated
-  # (~40x CPU, ~4500x storage). Units: USD per vCPU-hour, per GiB-RAM-hour, per GPU-hour and per
-  # GiB-storage-hour (one price for every StorageClass); egress in USD per GiB.
-  # So: ~$23/vCPU-month, ~$3.09/GiB-RAM-month, ~$0.04/GiB-storage-month (x730 hours).
+  # Prices: cloud-equivalent, AWS EC2 us-east-1 on-demand (see README.md for the derivation).
+  # Don't use the chart's example costModel: it's deliberately inflated (~40x CPU, ~4500x storage).
+  # Units: USD per vCPU-hour, per GiB-RAM-hour, per GPU-hour and per GiB-storage-hour (one price
+  # for every StorageClass); egress in USD per GiB.
+  # So: ~$26.83/vCPU-month, ~$2.66/GiB-RAM-month, ~$0.08/GiB-storage-month (x730 hours).
   customPricing:
     enabled: true
     provider: custom
     costModel:
-      description: Cloud-equivalent pricing (OpenCost defaults, GCP us-central1 list prices)
-      CPU: 0.031611
-      spotCPU: 0.006655
-      RAM: 0.004237
-      spotRAM: 0.000892
-      GPU: 0.95
-      storage: 0.00005479452
+      description: Cloud-equivalent pricing (AWS EC2 us-east-1, c7i/m7i/r7i fit; EBS gp3)
+      # c7i/m7i/r7i.xlarge (4 vCPU; 8/16/32 GiB) on-demand, least-squares split into vCPU and GiB.
+      CPU: 0.036750
+      RAM: 0.003637
+      # The same fit on the spot prices of 2026-12-01 (~47% / ~42% of on-demand).
+      spotCPU: 0.017263
+      spotRAM: 0.001533
+      # Nodes with this label and value get the spot prices: Karpenter's burst nodes, which on AWS
+      # would normally be spot. Every other node is on-demand.
+      spotLabel: karpenter.sh/nodepool
+      spotLabelValue: burst
+      # g4dn.xlarge (one T4) minus its 4 vCPU and 16 GiB at the prices above.
+      GPU: 0.3208
+      # EBS gp3, $0.08/GB-month / 730.
+      storage: 0.00010959
       zoneNetworkEgress: 0.01
-      regionNetworkEgress: 0.01
-      internetNetworkEgress: 0.12
+      regionNetworkEgress: 0.02
+      internetNetworkEgress: 0.09
 
   prometheus:
     internal:

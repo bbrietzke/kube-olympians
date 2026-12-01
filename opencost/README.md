@@ -15,15 +15,28 @@
 | Remove | `make uninstall-helm` |
 
 ## Prices: cloud-equivalent
-`helm/values.yaml` → `customPricing.costModel`, set explicitly to OpenCost's own defaults (`configs/default.json`, GCP `us-central1` list prices). The figures answer **"what would these workloads cost in a public cloud"**, not the home bill.
+`helm/values.yaml` → `customPricing.costModel` holds **AWS EC2 `us-east-1`** prices (since 2026-12-01; before that, OpenCost's GCP `us-central1` defaults). The figures answer **"what would these workloads cost on AWS"**, not the home bill.
 
-| Resource | Price | ≈ per month (×730 h) |
-| --- | --- | --- |
-| CPU | $0.031611 per vCPU-hour | $23.08 per vCPU |
-| RAM | $0.004237 per GiB-hour | $3.09 per GiB |
-| Storage | $0.00005479452 per GiB-hour, one price for every StorageClass | $0.04 per GiB |
+| Resource | On-demand | Spot (burst nodes) | ≈ on-demand per month (×730 h) |
+| --- | --- | --- | --- |
+| CPU | $0.036750 per vCPU-hour | $0.017263 | $26.83 per vCPU |
+| RAM | $0.003637 per GiB-hour | $0.001533 | $2.66 per GiB |
+| GPU | $0.3208 per GPU-hour | | (no GPUs at the moment) |
+| Storage | $0.00010959 per GiB-hour, one price for every StorageClass | | $0.08 per GiB |
+| Egress | $0.01 per GiB between zones, $0.02 between regions, $0.09 to the internet | | |
 
-**Don't use the chart's example `costModel`** (CPU 1.25, RAM 0.50, storage 0.25). OpenCost's docs say it gives "substantially higher" costs: about 40× CPU and 4,500× storage. To price the real home cost, replace these four numbers with your hardware amortisation plus electricity per vCPU, GiB and GiB of storage, then run `make helm`.
+**Where the numbers come from** (AWS's public price data, fetched 2026-12-01):
+- **CPU and RAM.** EC2 sells bundles, so the c7i, m7i and r7i `.xlarge` prices are split into a per-vCPU and a per-GiB rate. All three have 4 vCPU, with 8, 16 and 32 GiB: $0.1785, $0.2016 and $0.2646 an hour. The fit reproduces all three within 1.8%. 7i is the current mainstream Intel generation. For one 4 vCPU / 16 GiB worker per month, other families give: 8i $157, 7i $150, 6i $143, Graviton 7g $121.
+- **Spot.** The same fit on that day's spot prices: $0.0839, $0.0897 and $0.1194.
+- **GPU.** g4dn.xlarge (one T4) minus its 4 vCPU and 16 GiB.
+- **Storage.** EBS gp3. **Egress:** EC2 data transfer list prices.
+- **Caveat:** the workers run on a Xeon E5-2680 v3 (Haswell, 2014), and a 7i vCPU is much faster. This prices the same number of vCPUs, not the same performance. The 6i fit is the lower bound.
+
+**Spot pricing for Karpenter.** OpenCost charges `spotCPU`/`spotRAM` for nodes that carry the label in `spotLabel` with the value in `spotLabelValue` (custom provider, `Features()` in `customprovider.go`). Here that's `karpenter.sh/nodepool=burst`, so Karpenter's burst nodes are priced as spot and everything else as on-demand. The NodePool itself stays `on-demand`, so provisioning doesn't change. Only one label and value is possible. If a second NodePool should also be spot, set a shared label in both NodePools' `template.metadata.labels` and use that as `spotLabel`.
+
+**Don't use the chart's example `costModel`** (CPU 1.25, RAM 0.50, storage 0.25). OpenCost's docs say it gives "substantially higher" costs: about 40× CPU and 4,500× storage. To price the real home cost, replace these four numbers with your hardware amortisation plus electricity per vCPU, GiB and GiB of storage, then run `make helm` **and** `kubectl -n opencost rollout restart deployment/opencost`. OpenCost doesn't reload the pricing ConfigMap on its own; until it restarts, it keeps exporting the old prices.
+
+The figures below are from before the switch to EC2 prices (GCP defaults).
 
 **On 2026-11-25** the dashboard showed:
 - **Cluster:** about $4,630/month. Each worker is about $1,497/month (48 vCPU, ~125 GiB); zeus is about $140/month.
