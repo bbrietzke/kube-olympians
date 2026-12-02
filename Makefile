@@ -13,10 +13,9 @@ include common.mk
 #   forgejo              - git forge + Actions runners; manual (`make -C forgejo helm runners`), needs cluster00 + traefik postCertManager
 #   monitoring           - kube-prometheus-stack (Prometheus, Alertmanager, Grafana), LAN only; manual (`make -C monitoring helm`)
 #   argocd               - Argo CD at argocd.faultycloud.xyz (LAN, login via Pocket ID); manual (`make -C argocd helm olympians`), needs external-secrets + traefik + forgejo.
-#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost
+#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers
 #   karpenter            - Karpenter + Proxmox provider: burst Talos worker VMs on pve0-2 (NodePool `burst`, max 16 vCPU / 64 GiB); manual (`make -C karpenter helm olympians`), needs external-secrets
 #   gpu-operator         - NVIDIA GPU Operator for the workers' RTX 3050s (driver from Talos extensions); manual (`make -C gpu-operator helm smoke-test`)
-#   cost-centers         - cost-center labels on namespaces the repo doesn't create, plus a warn-only label policy (chargeback); `make -C cost-centers olympians check`
 #   cloudflared          - Cloudflare Tunnel to the traefik-public Gateway (brietzke.me); manual (`make -C cloudflared olympians`), needs traefik postCertManager
 #   brietzke-website     - brietzke.me (Hugo site from Forgejo brietzke-me/website, image in Harbor) on traefik-public; manual (`make -C brietzke-website deploy TAG=<sha12>`), needs cloudflared
 #   brietzke-auth        - Pocket ID (passkey OIDC login for brietzke.me apps) at auth.brietzke.me; manual (`make -C brietzke-auth olympians publish`), needs cluster00 + cloudflared

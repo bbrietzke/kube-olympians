@@ -10,7 +10,7 @@
 
 ## Where things live
 - **This repo (Makefiles):** Argo CD and everything it needs in order to run: Cilium, ceph-external, external-snapshotter, external-secrets, cert-manager, Traefik, CloudNativePG (cluster00), Pocket ID and **Forgejo**. Argo CD reads its repo from Forgejo, so Forgejo can't be managed by Argo CD without a circular dependency.
-- **olympians/gitops (Argo CD):** everything else, moved one component at a time. A component lives in exactly one of the two repos. Moved so far: **opencost** (2026-12-01).
+- **olympians/gitops (Argo CD):** everything else, moved one component at a time. A component lives in exactly one of the two repos. Moved so far: **opencost** (2026-12-01), **cost-centers** (2026-12-02).
 - **The root Application** (`overlays/root/root-application.yaml`) is the only Argo CD object defined here. It deploys every manifest in `apps/` of the gitops repo, with automated sync, prune and self-heal. The repo is public on the LAN, so Argo CD needs no credentials to read it.
 
 ## Design
