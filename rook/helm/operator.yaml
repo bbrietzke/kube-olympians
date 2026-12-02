@@ -10,7 +10,7 @@ csi:
   installCsiOperator: true
 
 # Lets the operator create ServiceMonitors (RBAC). The monitors themselves come from the cluster
-# chart's monitoring block. Needs the Prometheus Operator CRDs (monitoring/) to exist first.
+# chart's monitoring block. Needs the Prometheus Operator CRDs (components/monitoring in olympians/gitops) to exist first.
 monitoring:
   enabled: true
 

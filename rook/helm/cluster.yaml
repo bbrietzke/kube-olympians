@@ -9,7 +9,7 @@ toolbox:
   # Use `make toolbox` instead.
   enabled: false
 
-# Prometheus integration (kube-prometheus-stack in monitoring/, which picks up monitors and rules
+# Prometheus integration (kube-prometheus-stack in components/monitoring of olympians/gitops, which picks up monitors and rules
 # from every namespace). The operator creates ServiceMonitors for the ceph-mgr Prometheus module and
 # the Ceph exporter; createPrometheusRules installs Ceph's own alert rules (PrometheusRule
 # prometheus-ceph-rules in rook-ceph).

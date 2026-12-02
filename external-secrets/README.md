@@ -56,7 +56,7 @@ Seven Secrets exist **only in the cluster**, because their `.env` files are gone
 | ceph-external | `rook-ceph-mon`, `rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}` | `rook-ceph/rook-ceph-mon/ceph-secret`, `rook-ceph/rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}/userKey` |
 | karpenter | `karpenter-provider-proxmox` (kube-system), `karpenter-talos-values` (kube-system) | `kube-system/karpenter-provider-proxmox/token_secret`, `kube-system/karpenter-talos-values/baseConfig` |
 | cloudflared | `cloudflared-tunnel-token` | `cloudflared/cloudflared-tunnel-token/TUNNEL_TOKEN` |
-| monitoring | `grafana-admin`, `alertmanager-pushover` | `monitoring/grafana-admin/{admin-user,admin-password}`, `monitoring/alertmanager-pushover/{user_key,token}` |
+| monitoring (olympians/gitops) | `grafana-admin`, `alertmanager-pushover` | `monitoring/grafana-admin/{admin-user,admin-password}`, `monitoring/alertmanager-pushover/{user_key,token}` |
 
 - **One value, several Secrets:** where an app needs its own copy of a DB password, both ExternalSecrets read the same Bitwarden secret, using `target.template` for the fixed `username` and the basic-auth type. The copies can't drift apart.
 - **Taking over existing Secrets:** with `creationPolicy: Owner`, ESO adopted Secrets that kustomize had created, keeping their names and types. The values were checked unchanged before and after.

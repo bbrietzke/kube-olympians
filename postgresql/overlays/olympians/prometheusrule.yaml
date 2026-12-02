@@ -1,6 +1,6 @@
 # Alerts for cluster00 and the CloudNativePG operator, from the PodMonitors in this overlay and the
 # operator chart (helm/values.yaml). kube-prometheus-stack picks up PrometheusRules in every
-# namespace; Alertmanager sends them to Pushover (monitoring/README.md), grouped by namespace.
+# namespace; Alertmanager sends them to Pushover (components/monitoring/README.md in olympians/gitops), grouped by namespace.
 # Written on 2026-12-01 after a day with no replica and no backups went unnoticed (README:
 # "Troubleshooting" and "Monitoring").
 apiVersion: monitoring.coreos.com/v1
