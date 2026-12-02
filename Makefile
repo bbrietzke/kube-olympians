@@ -15,7 +15,6 @@ include common.mk
 #   argocd               - Argo CD at argocd.faultycloud.xyz (LAN, login via Pocket ID); manual (`make -C argocd helm olympians`), needs external-secrets + traefik + forgejo.
 #                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video
 #   karpenter            - Karpenter + Proxmox provider: burst Talos worker VMs on pve0-2 (NodePool `burst`, max 16 vCPU / 64 GiB); manual (`make -C karpenter helm olympians`), needs external-secrets
-#   gpu-operator         - NVIDIA GPU Operator for the workers' RTX 3050s (driver from Talos extensions); manual (`make -C gpu-operator helm smoke-test`)
 #   cloudflared          - Cloudflare Tunnel to the traefik-public Gateway (brietzke.me); manual (`make -C cloudflared olympians`), needs traefik postCertManager
 #   brietzke-auth        - Pocket ID (passkey OIDC login for brietzke.me apps) at auth.brietzke.me; manual (`make -C brietzke-auth olympians publish`), needs cluster00 + cloudflared
 #
