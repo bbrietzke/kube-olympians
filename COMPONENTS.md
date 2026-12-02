@@ -33,7 +33,6 @@ Standard targets (only where the component supports them):
 | external-snapshotter | v8.7.0 | snapshot CRDs | snapshot-controller (kube-system) | no upstream chart | `ceph-rbd-hdd-snapclass` (default) + `ceph-rbd-ssd-snapclass` VolumeSnapshotClasses | |
 | rook (**retired**) | v1.21.2 | — | — | — | In-cluster Ceph from before the 2026-11-30 Proxmox rebuild. Not in the root Makefile; kept for reference only. Never install it next to ceph-external | |
 | ceph-external | Rook v1.21.3, external mode (Proxmox Ceph) | CRDs, common (namespace labeled PSA `privileged`), csi-operator | ✅ (operator only) | — | `CephCluster/rook-ceph-external` + mon endpoints + cephx keys (Bitwarden via External Secrets), default `ceph-rbd-hdd` (`pool-hdd`) + `ceph-rbd-ssd` (`pool-ssd`) | replaces rook (see `ceph-external/README.md`) |
-| karpenter | chart 0.7.1 → karpenter-provider-proxmox v0.17.0 (CRDs `v1alpha1`) | ExternalSecrets: Proxmox API config, Talos base worker config (Bitwarden) | — | ✅ (Helm only) | `ProxmoxTemplate/talos` (Talos v1.14.7 nocloud, one template per host), `ProxmoxNodeClass/talos` (32Gi on `pool-ssd`), NodePool `burst` (s1, 2–4 vCPU, max 16 vCPU / 64 GiB) | see `karpenter/README.md` |
 | traefik | chart 42.4.1 | Gateway API v1.7.0 CRDs | ✅ (kustomize inflates the chart) | ✅ | — | `postCertManager` (Helm route only) |
 | certificateManager | v1.21.3 | Gateway API CRDs (from traefik) | ✅ (upstream manifest, patched) | ✅ | Cloudflare token Secret + `letsencrypt-dns01` ClusterIssuer | |
 | postgresql | CloudNativePG v1.30.2 (chart 0.29.2) + Barman Cloud plugin v0.16.0 | — | ✅ (upstream manifests) | ✅ (plugin via kustomize) | `db` namespace + `cluster00` (3 instances on `ceph-rbd-ssd`) + daily snapshot backup + WAL archive and weekly base backup to Backblaze B2 (key from Bitwarden via External Secrets) | `snapshot`, `b2backup`, `snapshots` (see `postgresql/README.md`) |
@@ -55,7 +54,7 @@ Talos Linux v1.14.7 on Proxmox VMs, built by Terraform in `../proxmox-talos` (te
 | worker-03 | olympians-worker-22a072 | pve1 | 4 vCPU, 8 GiB, 64 GB disk (~60 GiB ephemeral) |
 | worker-04 | olympians-worker-5990bd | pve2 | 4 vCPU, 8 GiB, 64 GB disk (~60 GiB ephemeral) |
 
-Plus Karpenter's `burst-*` nodes (karpenter/), 32 GiB disks. Ceph is external (the Proxmox hosts' cluster; `ceph-external/`), so the VMs hold no data.
+Plus Karpenter's `burst-*` nodes (`components/karpenter` in olympians/gitops, Argo CD), 32 GiB disks. Ceph is external (the Proxmox hosts' cluster; `ceph-external/`), so the VMs hold no data.
 
 - **Replacing workers** (done 2026-12-02, when worker-01/02's 16 GB disks hit DiskPressure): in `../proxmox-talos`, raise `worker_count` (pin hosts with `node_host_overrides`), apply, `make worker-roles`, cordon and drain the old nodes, then add them to `retired_workers` and apply, and `kubectl delete node` them. Retired keys keep the others' numbers, names and hosts.
 - **Node labels.** The workers' `node-role.kubernetes.io/worker` label is set with `make worker-roles` (every node that isn't a control plane or a Karpenter node), not by Talos: on workers Talos labels through the kubelet's credentials, and NodeRestriction forbids those from setting `node-role.kubernetes.io/*`. Re-run it after adding a worker. There are no topology region/zone labels; spreading across hosts uses `kubernetes.io/hostname`.

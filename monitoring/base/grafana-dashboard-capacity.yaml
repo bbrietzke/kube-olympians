@@ -2443,7 +2443,7 @@ data:
           "id": 42,
           "type": "stat",
           "title": "Launches that never became nodes ($lookback)",
-          "description": "NodeClaims created minus nodes registered over $lookback. Each is a VM Karpenter launched but removed (or is still starting) before it joined: the 'spare NodeClaim' issue in karpenter/README.md. A node that is still booting counts here for a minute or two.",
+          "description": "NodeClaims created minus nodes registered over $lookback. Each is a VM Karpenter launched but removed (or is still starting) before it joined: the 'spare NodeClaim' issue in components/karpenter/README.md in olympians/gitops. A node that is still booting counts here for a minute or two.",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"

@@ -244,7 +244,7 @@ panels[-1]["targets"].append(target(f'sum(kube_pod_status_phase{{{KSM},phase="Pe
                                     "pending pods", ref="B"))
 
 
-# --- Karpenter (its own metrics, scraped by karpenter/base/podmonitor.yaml) ------------------------------
+# --- Karpenter (its own metrics, scraped by components/karpenter/base/podmonitor.yaml in olympians/gitops) ------------------------------
 # Counters reset when the controller restarts; increase() handles that.
 KJ = 'job="kube-system/karpenter"'
 POOL_CPU = f'sum(karpenter_nodepools_usage{{{KJ},nodepool="burst",resource_type="cpu"}})'
@@ -285,7 +285,7 @@ panels += [
          "Memory of the provisioned burst nodes / the NodePool's memory limit (64 GiB).", w=5),
     stat(42, "Launches that never became nodes ($lookback)", f"clamp_min({CLAIMS} - {NODES}, 0)", 10, 52,
          "NodeClaims created minus nodes registered over $lookback. Each is a VM Karpenter launched but "
-         "removed (or is still starting) before it joined: the 'spare NodeClaim' issue in karpenter/README.md. "
+         "removed (or is still starting) before it joined: the 'spare NodeClaim' issue in components/karpenter/README.md in olympians/gitops. "
          "A node that is still booting counts here for a minute or two.",
          unit="none", steps=COUNT_STEPS, w=5, no_value="0"),
     stat(43, "Proxmox API errors ($lookback)", f"{API_ERRORS} or vector(0)", 15, 52,

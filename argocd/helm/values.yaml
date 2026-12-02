@@ -30,6 +30,14 @@ configs:
     policy.csv: |
       g, argocd-admins, role:admin
     scopes: "[groups]"
+  # Helm charts published to OCI registries (no oci:// in an Application's repoURL: it names
+  # one of these). Public, so no credentials.
+  repositories:
+    ghcr-sergelogvinov:
+      name: ghcr-sergelogvinov
+      type: helm
+      url: ghcr.io/sergelogvinov/charts
+      enableOCI: "true"
 
 # Not needed: OIDC goes straight to Pocket ID, and there's nowhere to send notifications yet.
 dex:
