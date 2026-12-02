@@ -1,10 +1,10 @@
-# OpenCost: cost allocation for the cluster. UI LAN-only on traefik-gateway (opencost.faultycloud.xyz).
+# Argo CD. LAN only (traefik-gateway). Its pods all run under Pod Security "restricted".
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: opencost
+  name: argocd
   labels:
-    # Chargeback: OpenCost dashboards group cost by this (see opencost/README.md).
+    # Chargeback: OpenCost dashboards group cost by this (see components/opencost in the olympians/gitops repo).
     cost-center: platform
     olympians/traefik-gateway: allowed
     pod-security.kubernetes.io/enforce: restricted

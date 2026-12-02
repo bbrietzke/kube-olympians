@@ -223,3 +223,52 @@ This was tested on 2026-11-21. Marker rows were written 3 seconds before and aft
 - **Install order.** The CNPG operator must start after the snapshot CRDs exist (install `external-snapshotter` first). If it started first, `method: volumeSnapshot` is rejected with "missing VolumeSnapshot CRD" until you run `kubectl -n cnpg-system rollout restart deploy/cnpg-controller-manager`.
 - **A cold backup is rejected while any instance is already fenced.**
 - If a backup sits in `started`, check `kubectl -n db describe backup <name>` and the snapshot-controller logs (`kubectl -n kube-system logs deploy/snapshot-controller`). CNPG gives up on a snapshot after 10 minutes by default.
+
+## Monitoring
+Added on 2026-12-01, after a day with no replica and no backups went unnoticed (see Troubleshooting below).
+
+| Piece | What |
+| --- | --- |
+| Instance metrics | `overlays/olympians/podmonitor.yaml` scrapes each cluster00 instance's exporter (port `metrics`, :9187) as job `db/cluster00`: replication, WAL archiving, backups, databases (85 `cnpg_*` metrics). CNPG 1.30 deprecates the Cluster's own `enablePodMonitor` in favour of a PodMonitor like this. |
+| Operator metrics | `monitoring.podMonitorEnabled` in `helm/values.yaml` (job `cnpg-system/cnpg-cloudnative-pg`). |
+| Dashboard | Grafana → **CloudNativePG** (https://grafana.faultycloud.xyz/d/cloudnative-pg), the official one, created by the operator chart (`monitoring.grafanaDashboard`). |
+| Alerts | `overlays/olympians/prometheusrule.yaml`, sent to Pushover. See the table below. |
+
+| Alert | Fires when | Severity |
+| --- | --- | --- |
+| `CNPGNoPrimary` | No instance is a primary for 2m | critical |
+| `CNPGInstanceDown` | An instance's PostgreSQL or exporter is down for 5m. The nightly cold snapshot fences the standby for about a minute. | warning |
+| `CNPGReplicaMissing` | The primary has no streaming replica for 15m: the 2026-12-01 failure | warning |
+| `CNPGReplicationLag` | A replica lags over 5 minutes for 10m | warning |
+| `CNPGOperatorDown` | The operator isn't scraped for 10m (no failover, no backups) | warning |
+| `CNPGWALArchivingFailing` | The **latest** WAL archive attempt to B2 failed, for 15m | critical |
+| `CNPGWALArchivingStalled` | No WAL archived for over an hour. CNPG switches WAL at least every 5 minutes. | warning |
+| `CNPGBackupTooOld` | The newest successful backup, of either kind, is over 26h old. The daily snapshot keeps it under 24h. | warning |
+| `CNPGBackupFailed` | The most recent backup attempt failed | warning |
+| `CNPGTransactionIDWraparoundRisk` | A database's oldest transaction ID passes 1.5 billion | warning |
+
+Tested on 2026-12-01: all 10 rules loaded and evaluated healthy and quiet on a healthy cluster. Each expression returned the expected series once its threshold was flipped.
+
+Limits:
+- `cnpg_collector_last_available_backup_timestamp` doesn't separate snapshot backups from B2 base backups, so a missed **weekly B2** base backup only shows up as `CNPGBackupFailed`. WAL archiving, which keeps B2 recoverable in between, has its own alerts.
+- The barman plugin's **retention** failures are only Kubernetes events (`RetentionPolicyFailed`), not metrics, so they aren't alerted on.
+
+## Troubleshooting: a replica that never starts
+**Symptom (2026-12-01):** `cluster00` showed 1/2 ready, with phase "Creating a new replica". The operator logged `Creating new Job cluster00-1-join` and `Job already exists, adopting it` every 30 s, forever, although the join Job had completed and volume `cluster00-1` was annotated `cnpg.io/pvcStatus: ready`. Deleting the Job only re-ran the clone and the loop came back.
+
+**Cause:** the `cluster00-1` volume had **no ownerReference** to the Cluster. CNPG 1.30 lists a cluster's volumes by owner, so the volume was invisible to it:
+1. It saw a single instance.
+2. It picked serial 1 as the first free number (`status.instanceNames` had only `cluster00-2`).
+3. It adopted the existing Job.
+4. It never got to "dangling volume, start a pod".
+
+`status.latestGeneratedNode` being empty is normal in 1.30, because that field is gone. The volume dated from the first bootstrap after the reinstall (same second as the Cluster), so it was probably left over from that. The exact cause is unknown.
+
+**Check:** `kubectl -n db get pvc -l cnpg.io/cluster=cluster00 -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].name`. Every instance volume must be owned by `cluster00`.
+
+**Fix:** copy the owner reference from a healthy volume. The operator starts the pod within a minute:
+```sh
+OWN=$(kubectl -n db get pvc cluster00-2 -o jsonpath='{.metadata.ownerReferences}')
+kubectl -n db patch pvc cluster00-1 --type=merge -p "{\"metadata\":{\"ownerReferences\":$OWN}}"
+```
+Afterwards, check that the primary has no leftover connection from a failed clone. In `pg_stat_replication`, an `application_name` ending in `-join` with state `backup` is one; end it with `pg_terminate_backend(<pid>)`.

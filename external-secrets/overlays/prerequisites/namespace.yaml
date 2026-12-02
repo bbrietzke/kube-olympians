@@ -4,7 +4,7 @@ kind: Namespace
 metadata:
   name: external-secrets
   labels:
-    # Chargeback: OpenCost dashboards group cost by this (see opencost/README.md).
+    # Chargeback: OpenCost dashboards group cost by this (see components/opencost in the olympians/gitops repo).
     cost-center: platform
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/audit: restricted

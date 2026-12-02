@@ -5,6 +5,8 @@ resources:
 - ../../base
 - backup.yaml     # daily cold volume-snapshot ScheduledBackup
 - backup-b2.yaml  # weekly base backup to Backblaze B2 (WAL is archived continuously)
+- podmonitor.yaml  # Prometheus scrape of the instances
+- prometheusrule.yaml  # alerts: no primary/replica, archiving, backups (to Pushover)
 
 labels:
   - pairs:

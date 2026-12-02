@@ -1,6 +1,6 @@
 include ../common.mk
 
-# cost-center labels for chargeback (OpenCost dashboards in opencost/). See README.md.
+# cost-center labels for chargeback (OpenCost dashboards: components/opencost in the olympians/gitops repo). See README.md.
 FIELD_MANAGER := cost-centers
 
 .PHONY: olympians labels policy check

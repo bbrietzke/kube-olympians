@@ -2,3 +2,13 @@
 # Chart defaults match the upstream manifest that `make install` applies.
 crds:
   create: true
+
+# Operator metrics (reconciles, webhook calls, ...) scraped by kube-prometheus-stack, and the
+# official CloudNativePG Grafana dashboard as a ConfigMap the Grafana sidecar picks up (label
+# grafana_dashboard=1, any namespace). The instances are scraped by overlays/olympians/podmonitor.yaml.
+monitoring:
+  podMonitorEnabled: true
+  grafanaDashboard:
+    create: true
+    labels:
+      grafana_dashboard: "1"

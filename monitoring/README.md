@@ -86,7 +86,7 @@ Grafana → **Capacity / Nodes (olympians)**, https://grafana.faultycloud.xyz/d/
 - **Install order (chicken and egg):** Rook's monitoring needs the Prometheus Operator CRDs, but `monitoring` needs Rook for its SSD volumes. On a rebuild from scratch, install rook with monitoring off first (comment out the two `monitoring` blocks), then `monitoring`, then run `make -C rook helm` again. That's left manual on purpose.
 
 ## Next integrations (not done yet)
-- **CloudNativePG:** a PodMonitor for cluster00 (`monitoring.enablePodMonitor` on the Cluster) and the CNPG Grafana dashboard.
+CloudNativePG is done: PodMonitors, alerts and its dashboard (`postgresql/README.md`, Monitoring).
 - **Cilium / Hubble:** `prometheus.enabled` and `serviceMonitor.enabled` in its values.
 - **Traefik:** a metrics ServiceMonitor from its chart values.
 - **Grafana login with Pocket ID** (generic OAuth), with callback `https://grafana.faultycloud.xyz/login/generic_oauth`.

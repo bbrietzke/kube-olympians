@@ -1,0 +1,21 @@
+# The one Application this repo defines: it deploys every Application manifest in apps/ of the
+# olympians/gitops repo on Forgejo ("app of apps"). Everything else Argo CD manages is defined
+# there. The repo is public, so Argo CD needs no credentials to read it.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://git.faultycloud.xyz/olympians/gitops.git
+    targetRevision: main
+    path: apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

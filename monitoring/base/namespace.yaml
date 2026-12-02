@@ -5,7 +5,7 @@ kind: Namespace
 metadata:
   name: monitoring
   labels:
-    # Chargeback: OpenCost dashboards group cost by this (see opencost/README.md).
+    # Chargeback: OpenCost dashboards group cost by this (see components/opencost in the olympians/gitops repo).
     cost-center: platform
     olympians/traefik-gateway: allowed
     pod-security.kubernetes.io/enforce: privileged

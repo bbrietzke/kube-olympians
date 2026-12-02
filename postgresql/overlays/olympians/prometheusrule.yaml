@@ -1,0 +1,103 @@
+# Alerts for cluster00 and the CloudNativePG operator, from the PodMonitors in this overlay and the
+# operator chart (helm/values.yaml). kube-prometheus-stack picks up PrometheusRules in every
+# namespace; Alertmanager sends them to Pushover (monitoring/README.md), grouped by namespace.
+# Written on 2026-12-01 after a day with no replica and no backups went unnoticed (README:
+# "Troubleshooting" and "Monitoring").
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cluster00
+  namespace: db
+spec:
+  groups:
+    - name: cloudnative-pg
+      rules:
+        # --- availability -----------------------------------------------------------------------------
+        - alert: CNPGNoPrimary
+          # No instance reports being a primary (in_recovery == 0): writes fail.
+          expr: (count(cnpg_pg_replication_in_recovery{namespace="db",pod=~"cluster00-[0-9]+"} == 0) or vector(0)) < 1
+          for: 2m
+          labels: {severity: critical, namespace: db}
+          annotations:
+            summary: cluster00 has no primary
+            description: No cluster00 instance reports being a primary for 2 minutes. Applications can't write.
+        - alert: CNPGInstanceDown
+          # An instance's exporter or PostgreSQL itself is down. A cold snapshot fences the standby
+          # for about a minute each night at 03:00 UTC; 5m rides through that.
+          expr: cnpg_collector_up{namespace="db",pod=~"cluster00-[0-9]+"} == 0 or up{job="db/cluster00"} == 0
+          for: 5m
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: "cluster00 instance {{ $labels.pod }} is down"
+            description: "PostgreSQL on {{ $labels.pod }} hasn't been up for 5 minutes."
+        - alert: CNPGReplicaMissing
+          # The primary has no streaming replica: no standby to fail over to. This is what went
+          # unnoticed on 2026-12-01 (README: "Troubleshooting: a replica that never starts").
+          expr: max(cnpg_pg_replication_streaming_replicas{namespace="db",pod=~"cluster00-[0-9]+"}) < 1
+          for: 15m
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: cluster00 has no streaming replica
+            description: The primary has had no streaming replica for 15 minutes, so there is no standby to fail over to. Check `kubectl -n db get cluster cluster00` and the operator log.
+        - alert: CNPGReplicationLag
+          expr: max by (pod) (cnpg_pg_replication_lag{namespace="db",pod=~"cluster00-[0-9]+"}) > 300
+          for: 10m
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: "cluster00 replica {{ $labels.pod }} lags {{ $value | humanizeDuration }}"
+            description: Replication lag has been over 5 minutes for 10 minutes.
+        - alert: CNPGOperatorDown
+          # No operator means no failover, no backups and no reconciling.
+          expr: up{job="cnpg-system/cnpg-cloudnative-pg"} == 0 or absent(up{job="cnpg-system/cnpg-cloudnative-pg"})
+          for: 10m
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: The CloudNativePG operator is down
+            description: The operator hasn't been scraped for 10 minutes. Failover, scheduled backups and reconciling all stop without it.
+
+        # --- backups ----------------------------------------------------------------------------------
+        - alert: CNPGWALArchivingFailing
+          # The LATEST archive attempt failed (a past failure followed by successes doesn't count).
+          # Without WAL in B2, point-in-time recovery stops at the last archived segment.
+          expr: cnpg_pg_stat_archiver_last_failed_time{namespace="db",pod=~"cluster00-[0-9]+"} > cnpg_pg_stat_archiver_last_archived_time{namespace="db",pod=~"cluster00-[0-9]+"}
+          for: 15m
+          labels: {severity: critical, namespace: db}
+          annotations:
+            summary: cluster00 WAL archiving to Backblaze B2 is failing
+            description: "The last WAL archive attempt on {{ $labels.pod }} failed and nothing has archived since. Check the plugin-barman-cloud container's log."
+        - alert: CNPGWALArchivingStalled
+          # CNPG switches WAL at least every 5 minutes (archive_timeout), so an hour without an
+          # archived segment means archiving is stuck even if nothing reports a failure.
+          expr: cnpg_pg_stat_archiver_seconds_since_last_archival{namespace="db",pod=~"cluster00-[0-9]+"} > 3600
+          for: 10m
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: cluster00 hasn't archived WAL for over an hour
+            description: "{{ $labels.pod }} last archived a WAL segment {{ $value | humanizeDuration }} ago."
+        - alert: CNPGBackupTooOld
+          # The newest successful backup of either kind (daily volume snapshot or weekly B2 base
+          # backup); the daily snapshot should keep this under 24h.
+          expr: time() - max(cnpg_collector_last_available_backup_timestamp{namespace="db",pod=~"cluster00-[0-9]+"}) > 26 * 3600
+          for: 30m
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: cluster00's newest backup is over 26 hours old
+            description: "No backup has succeeded for {{ $value | humanizeDuration }}. The daily snapshot (ScheduledBackup cluster00-daily) should run at 03:00 UTC. Check `kubectl -n db get backups`."
+        - alert: CNPGBackupFailed
+          # The most recent backup attempt failed (newer than the last success).
+          expr: max(cnpg_collector_last_failed_backup_timestamp{namespace="db",pod=~"cluster00-[0-9]+"}) > max(cnpg_collector_last_available_backup_timestamp{namespace="db",pod=~"cluster00-[0-9]+"})
+          for: 5m
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: cluster00's latest backup failed
+            description: "The most recent backup failed. See `kubectl -n db get backups` and the failed Backup's status.error."
+
+        # --- housekeeping -----------------------------------------------------------------------------
+        - alert: CNPGTransactionIDWraparoundRisk
+          # Autovacuum normally keeps this far below; 1.5 billion is ~70% of the hard limit.
+          expr: max by (datname) (cnpg_pg_database_xid_age{namespace="db",pod=~"cluster00-[0-9]+"}) > 1500000000
+          for: 1h
+          labels: {severity: warning, namespace: db}
+          annotations:
+            summary: "Database {{ $labels.datname }} in cluster00 is approaching transaction ID wraparound"
+            description: "Its oldest transaction ID is {{ $value }} transactions old. Check autovacuum."

@@ -110,7 +110,7 @@ alertmanager:
       parentRefs:
         - {name: traefik-gateway, namespace: traefik}
 
-# Chargeback (opencost/): kube-state-metrics exports no Kubernetes labels by default. Allow only
+# Chargeback (OpenCost, components/opencost in the olympians/gitops repo): kube-state-metrics exports no Kubernetes labels by default. Allow only
 # cost-center on PVCs, so storage can be charged to a PVC's own cost center (kube_persistent-
 # volumeclaim_labels{label_cost_center}). Pod and namespace labels already come from OpenCost's own
 # kube_pod_labels / kube_namespace_labels; adding them here would duplicate those series.

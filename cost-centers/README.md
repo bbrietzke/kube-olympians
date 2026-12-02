@@ -1,6 +1,6 @@
 # Cost centers: chargeback labels
 
-Every namespace carries a **`cost-center`** label, and the Grafana dashboard **OpenCost / Cost centers (olympians)** groups cost by it (see `opencost/README.md`).
+Every namespace carries a **`cost-center`** label, and the Grafana dashboard **OpenCost / Cost centers (olympians)** groups cost by it (see `components/opencost` in the olympians/gitops repo).
 
 | Cost center | Namespaces |
 | --- | --- |

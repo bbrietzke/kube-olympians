@@ -7,7 +7,7 @@ kind: Namespace
 metadata:
   name: whoami
   labels:
-    # Chargeback: OpenCost dashboards group cost by this (see opencost/README.md).
+    # Chargeback: OpenCost dashboards group cost by this (see components/opencost in the olympians/gitops repo).
     cost-center: platform
     olympians/traefik-gateway: allowed   # LAN Gateway
     olympians/exposure: public           # public Gateway
