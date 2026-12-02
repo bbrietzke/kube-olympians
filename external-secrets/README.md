@@ -52,7 +52,7 @@ Seven Secrets exist **only in the cluster**, because their `.env` files are gone
 | harbor | `harbor-db-credentials` (db), `harbor-database`, `harbor-admin` | `db/harbor-db-credentials/password`, `harbor/harbor-admin/HARBOR_ADMIN_PASSWORD` |
 | forgejo | `forgejo-db-credentials` (db), `forgejo-database`, `forgejo-admin`, `forgejo-runner` | `db/forgejo-db-credentials/password`, `forgejo/forgejo-admin/{username,password}`, `forgejo/forgejo-runner/{token,uuid}-{0,1}` |
 | brietzke-auth | `pocketid-db-credentials` (db), `pocket-id-secrets` | `db/pocketid-db-credentials/password`, `pocket-id/pocket-id-secrets/ENCRYPTION_KEY` |
-| brietzke-video | `mirotalk-secrets` | `mirotalk/mirotalk-secrets/{API_KEY_SECRET,SESSION_SECRET,OIDC_CLIENT_ID,OIDC_CLIENT_SECRET}` |
+| brietzke-video (olympians/gitops) | `mirotalk-secrets` | `mirotalk/mirotalk-secrets/{API_KEY_SECRET,SESSION_SECRET,OIDC_CLIENT_ID,OIDC_CLIENT_SECRET}` |
 | ceph-external | `rook-ceph-mon`, `rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}` | `rook-ceph/rook-ceph-mon/ceph-secret`, `rook-ceph/rook-csi-rbd-{node,provisioner}-olympians-pool-{hdd,ssd}/userKey` |
 | karpenter | `karpenter-provider-proxmox` (kube-system), `karpenter-talos-values` (kube-system) | `kube-system/karpenter-provider-proxmox/token_secret`, `kube-system/karpenter-talos-values/baseConfig` |
 | cloudflared | `cloudflared-tunnel-token` | `cloudflared/cloudflared-tunnel-token/TUNNEL_TOKEN` |
