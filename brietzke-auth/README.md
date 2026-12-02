@@ -60,6 +60,7 @@ cfg := oauth2.Config{ClientID: id, ClientSecret: secret, Endpoint: provider.Endp
 | App | Callback | Type |
 | --- | --- | --- |
 | MiroTalk C2C (`components/brietzke-video` in olympians/gitops) | `https://video.brietzke.me/auth/callback` | confidential (MiroTalk also sends PKCE) |
+| Pixelfed (`components/brietzke-photos` in olympians/gitops) | `https://photos.brietzke.me/auth/oidc/callback` | confidential (no PKCE; secret in the request body) |
 
 ## Uninstalling
 `make uninstall` removes the route and Pocket ID. It keeps the `pocketid` database and role in cluster00 (both `retain`). To remove them for good:

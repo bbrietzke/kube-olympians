@@ -12,7 +12,7 @@ include common.mk
 #   postgresql           - CloudNativePG operator (cluster00 is `make -C postgresql olympians`)
 #   forgejo              - git forge + Actions runners; manual (`make -C forgejo helm runners`), needs cluster00 + traefik postCertManager
 #   argocd               - Argo CD at argocd.faultycloud.xyz (LAN, login via Pocket ID); manual (`make -C argocd helm olympians`), needs external-secrets + traefik + forgejo.
-#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video, karpenter, monitoring, cloudflared, harbor
+#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video, karpenter, monitoring, cloudflared, harbor, brietzke-photos
 #   brietzke-auth        - Pocket ID (passkey OIDC login for brietzke.me apps) at auth.brietzke.me; manual (`make -C brietzke-auth olympians publish`), needs cluster00; reached through cloudflared (Argo CD); install before argocd
 #
 # Full rebuild, from new VMs: REBUILD.md.

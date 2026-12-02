@@ -8,7 +8,7 @@ names the document with the details. Written 2026-12-02; not yet rehearsed end t
 | --- | --- | --- |
 | VMs, Talos, Kubernetes | `../proxmox-talos` (Terraform) | `make apply` |
 | Platform: Cilium, CRDs, storage, ingress, certificates, secrets, PostgreSQL, Pocket ID, Forgejo, Argo CD | this repo | `make` targets, in order |
-| Everything else: monitoring, Harbor, cloudflared, Karpenter, OpenCost, cost-centers, the brietzke.me site and MiroTalk, Argo CD's own monitoring | `olympians/gitops` | Argo CD's root Application |
+| Everything else: monitoring, Harbor, cloudflared, Karpenter, OpenCost, cost-centers, the brietzke.me site, MiroTalk and Pixelfed, Argo CD's own monitoring | `olympians/gitops` | Argo CD's root Application |
 
 ## What survives a rebuild, and what doesn't
 **Outside the cluster, kept:**
@@ -21,6 +21,7 @@ names the document with the details. Written 2026-12-02; not yet rehearsed end t
 **On the old cluster's volumes, lost** (PVCs aren't reattached to a new cluster):
 - **Forgejo's git repositories**, including `olympians/gitops` and `brietzke-me/website`. Only Forgejo's *database* is backed up (in cluster00).
 - **Harbor's image layers**, including the brietzke.me site image. Harbor's database is in cluster00.
+- **Pixelfed's media** (photos, avatars, its Passport keys; `make passport-keys` recreates the keys).
 - Prometheus history and Alertmanager silences; Grafana's local state (dashboards come back from git).
 - cluster00 itself, unless restored from B2 (step 4).
 
@@ -148,8 +149,6 @@ make -C argocd helm olympians
   Grafana → "Argo CD (olympians)" and "Capacity / Nodes (olympians)".
 
 ## Not covered here
-- **Pixelfed** (`brietzke-photos/`) lives only on the `pixelfed` branch of this repo; reinstall it
-  from there if it's still wanted.
 - Proxmox and Ceph themselves, Bitwarden, Cloudflare and B2: set up by hand, documented in
   `ceph-external/README.md`, `external-secrets/README.md`, gitops
   `components/cloudflared/README.md` and `postgresql/README.md`.
