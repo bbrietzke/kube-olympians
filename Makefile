@@ -80,12 +80,12 @@ uninstall-helm: ## Tear down everything installed by `make helm` (except Cilium)
 	-$(MAKE) -C external-snapshotter uninstall
 	-$(MAKE) -C cilium uninstall-olympians
 
-# Talos sets topology.kubernetes.io/region=HOME and zone=olympians on every node from its machine
-# config (../talos_olympians, labels-*.yaml). It can't set node-role.kubernetes.io/worker: on
-# workers it uses the kubelet's credentials, which NodeRestriction forbids from setting node-role
-# labels. Re-run this after a worker is rebuilt and re-registers.
-WORKERS ?= ares hades hera
+# Talos can't set node-role.kubernetes.io/worker: on workers it labels through the kubelet's
+# credentials, which NodeRestriction forbids from setting node-role labels. Re-run this after
+# workers are added or rebuilt (../proxmox-talos). Labels every node that isn't a control plane
+# or a Karpenter burst node (those are short-lived).
+WORKER_SELECTOR := !node-role.kubernetes.io/control-plane,!karpenter.sh/nodepool
 
-worker-roles: ## Label the workers node-role.kubernetes.io/worker (Talos can't; see comment)
-	$(KUBECTL) label node $(WORKERS) node-role.kubernetes.io/worker= --overwrite
-	$(KUBECTL) get nodes -L topology.kubernetes.io/region,topology.kubernetes.io/zone
+worker-roles: ## Label the Terraform workers node-role.kubernetes.io/worker (Talos can't; see comment)
+	$(KUBECTL) label node -l '$(WORKER_SELECTOR)' node-role.kubernetes.io/worker= --overwrite
+	$(KUBECTL) get nodes

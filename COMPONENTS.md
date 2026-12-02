@@ -48,16 +48,18 @@ Standard targets (only where the component supports them):
 | brietzke-auth | Pocket ID v2.19.3 (distroless, pinned by digest) | traefik `public` + cloudflared, postgresql `cluster00` | — | — | `pocket-id` namespace, 1 replica, `pocketid` DatabaseRole + Database in cluster00; secrets in git-ignored `brietzke-auth/base/*.env` | `publish` / `unpublish` (see `brietzke-auth/README.md`) |
 
 ## Cluster
-Talos Linux v1.14, bootstrapped from `../talos_olympians`. Kubernetes v1.37.1, amd64, kernel 6.18.
+Talos Linux v1.14.7 on Proxmox VMs, built by Terraform in `../proxmox-talos` (template 9999, full clones on `pool-ssd`, nocloud image, install disk `/dev/sda`). Kubernetes v1.37.2 (`kubernetes_version` there, so new nodes join at the running version), amd64. API endpoint: the control-plane VIP `192.168.3.49`. Node IPs come from DHCP; `make -C ../proxmox-talos nodes` lists them.
 
-| Node | IP (lan0) | Role | Disks |
+| Terraform key | Node | Proxmox host | Size |
 |---|---|---|---|
-| zeus | 192.168.3.9 | control plane (tainted), API endpoint | 500 GB NVMe: Talos |
-| ares | 192.168.3.11 | worker | `sda` 512 GB Micron SSD: Talos · `sdb` 1 TB WD Green SSD: Ceph `ssd` · `sdc` 4 TB Seagate HDD: Ceph `hdd` |
-| hades | 192.168.3.13 | worker | same as ares |
-| hera | 192.168.3.17 | worker | same as ares |
+| cp-01 | olympians-cp-0766ad | pve0 | 2 vCPU, 8 GiB, control plane (tainted) |
+| worker-03 | olympians-worker-22a072 | pve1 | 4 vCPU, 8 GiB, 64 GB disk (~60 GiB ephemeral) |
+| worker-04 | olympians-worker-5990bd | pve2 | 4 vCPU, 8 GiB, 64 GB disk (~60 GiB ephemeral) |
 
-- **Node labels.** Every node has `topology.kubernetes.io/region=HOME` and `topology.kubernetes.io/zone=olympians`. Talos sets them from `KubeNodeConfig.labels`, in `../talos_olympians/{worker,controlplane}.yaml`, with `labels-*.yaml` as the patches. The whole cluster is one zone, so zone-aware charts see a single failure domain; spreading across hosts still uses `kubernetes.io/hostname`. The workers' `node-role.kubernetes.io/worker` label is set with `make worker-roles`, not by Talos. On workers, Talos labels through the kubelet's credentials, and NodeRestriction forbids those from setting `node-role.kubernetes.io/*`. The update then fails as a whole and blocks the other labels too. Re-run `make worker-roles` after a worker is rebuilt.
+Plus Karpenter's `burst-*` nodes (karpenter/), 32 GiB disks. Ceph is external (the Proxmox hosts' cluster; `ceph-external/`), so the VMs hold no data.
+
+- **Replacing workers** (done 2026-12-02, when worker-01/02's 16 GB disks hit DiskPressure): in `../proxmox-talos`, raise `worker_count` (pin hosts with `node_host_overrides`), apply, `make worker-roles`, cordon and drain the old nodes, then add them to `retired_workers` and apply, and `kubectl delete node` them. Retired keys keep the others' numbers, names and hosts.
+- **Node labels.** The workers' `node-role.kubernetes.io/worker` label is set with `make worker-roles` (every node that isn't a control plane or a Karpenter node), not by Talos: on workers Talos labels through the kubelet's credentials, and NodeRestriction forbids those from setting `node-role.kubernetes.io/*`. Re-run it after adding a worker. There are no topology region/zone labels; spreading across hosts uses `kubernetes.io/hostname`.
 - Pod CIDR `10.254.0.0/20` (a /24 per node, so 16 nodes including Karpenter's), service CIDR `172.16.0.0/23`, both set by `../proxmox-talos` (`pod_subnets`, `service_subnets`). Talos ships no CNI and no kube-proxy; Cilium replaces both and reaches the API through KubePrism (`localhost:7445`).
 - LoadBalancer IPs come from Cilium LB IPAM, `192.168.3.200–204`. The Terraform workers answer ARP for them on `eth0` (the VMs' virtio NIC; not Karpenter's burst nodes). Traefik's Gateway is pinned to **`192.168.3.200`**, and Forgejo's SSH to **`192.168.3.201`**.
 - Talos enforces Pod Security Admission, and only `kube-system` is exempt. Namespaces with privileged pods need `pod-security.kubernetes.io/enforce=privileged`. Rook's `rook-ceph` is labeled that way by `ceph-external`'s `prerequisites`, and so is `forgejo` (its runners' dind sidecar).
