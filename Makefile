@@ -9,10 +9,9 @@ include common.mk
 #   certificateManager   - cert-manager, then (after external-secrets) the letsencrypt-dns01 ClusterIssuer (needs the Gateway API CRDs)
 #   external-secrets     - External Secrets Operator + Bitwarden Secrets Manager: every Secret below comes from Bitwarden (token in external-secrets/base/bitwarden.env)
 #   postgresql           - CloudNativePG operator (cluster00 is `make -C postgresql olympians`)
-#   harbor               - container registry; manual (`make -C harbor helm`), needs cluster00 + traefik postCertManager
 #   forgejo              - git forge + Actions runners; manual (`make -C forgejo helm runners`), needs cluster00 + traefik postCertManager
 #   argocd               - Argo CD at argocd.faultycloud.xyz (LAN, login via Pocket ID); manual (`make -C argocd helm olympians`), needs external-secrets + traefik + forgejo.
-#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video, karpenter, monitoring, cloudflared
+#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video, karpenter, monitoring, cloudflared, harbor
 #   brietzke-auth        - Pocket ID (passkey OIDC login for brietzke.me apps) at auth.brietzke.me; manual (`make -C brietzke-auth olympians publish`), needs cluster00 + cloudflared
 #
 # Per-component targets: make -C <component> help
@@ -48,7 +47,6 @@ uninstall: ## Tear down everything installed by `make install` (except Cilium)
 	-$(MAKE) -C argocd uninstall-helm
 	-$(MAKE) -C brietzke-auth uninstall
 	-$(MAKE) -C forgejo uninstall-helm
-	-$(MAKE) -C harbor uninstall-helm
 	-$(MAKE) -C postgresql uninstall
 	-$(MAKE) -C external-secrets uninstall-helm
 	-$(MAKE) -C certificateManager uninstall
@@ -61,7 +59,6 @@ uninstall-helm: ## Tear down everything installed by `make helm` (except Cilium)
 	-$(MAKE) -C argocd uninstall-helm
 	-$(MAKE) -C brietzke-auth uninstall
 	-$(MAKE) -C forgejo uninstall-helm
-	-$(MAKE) -C harbor uninstall-helm
 	-$(MAKE) -C postgresql uninstall-helm
 	-$(MAKE) -C external-secrets uninstall-helm
 	-$(MAKE) -C certificateManager uninstall-helm

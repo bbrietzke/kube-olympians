@@ -49,7 +49,7 @@ Seven Secrets exist **only in the cluster**, because their `.env` files are gone
 | --- | --- | --- |
 | certificateManager | `cloudflare-api-token-secret` | `cert-manager/cloudflare-api-token-secret/api-token` |
 | postgresql | `backblaze-b2` | `db/backblaze-b2/{ACCESS_KEY_ID,ACCESS_SECRET_KEY}` |
-| harbor | `harbor-db-credentials` (db), `harbor-database`, `harbor-admin` | `db/harbor-db-credentials/password`, `harbor/harbor-admin/HARBOR_ADMIN_PASSWORD` |
+| harbor (olympians/gitops) | `harbor-db-credentials` (db), `harbor-database`, `harbor-admin`, and the internal `harbor-core-internal`, `harbor-core-token`, `harbor-jobservice-internal`, `harbor-registry-internal`, `harbor-registry-credentials` | `db/harbor-db-credentials/password`, `harbor/harbor-admin/HARBOR_ADMIN_PASSWORD`, `harbor/<secret>/<key>` for the internal ones (copied from the Helm install 2026-12-02) |
 | forgejo | `forgejo-db-credentials` (db), `forgejo-database`, `forgejo-admin`, `forgejo-runner` | `db/forgejo-db-credentials/password`, `forgejo/forgejo-admin/{username,password}`, `forgejo/forgejo-runner/{token,uuid}-{0,1}` |
 | brietzke-auth | `pocketid-db-credentials` (db), `pocket-id-secrets` | `db/pocketid-db-credentials/password`, `pocket-id/pocket-id-secrets/ENCRYPTION_KEY` |
 | brietzke-video (olympians/gitops) | `mirotalk-secrets` | `mirotalk/mirotalk-secrets/{API_KEY_SECRET,SESSION_SECRET,OIDC_CLIENT_ID,OIDC_CLIENT_SECRET}` |

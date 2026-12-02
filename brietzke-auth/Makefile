@@ -13,7 +13,7 @@ olympians: ## Deploy Pocket ID, its ExternalSecrets (Bitwarden) and its cluster0
 	$(call kapply,overlays/olympians)
 	$(KUBECTL) -n db wait externalsecret/pocketid-db-credentials --for=condition=Ready --timeout=$(WAIT_TIMEOUT)
 	$(KUBECTL) -n $(NAMESPACE) wait externalsecret/pocket-id-secrets --for=condition=Ready --timeout=$(WAIT_TIMEOUT)
-	@# As with harbor/forgejo, the role's first reconcile can fail ("secrets ... is forbidden") for
+	@# As with forgejo (and harbor), the role's first reconcile can fail ("secrets ... is forbidden") for
 	@# ~30s until the operator can read the password Secret. Wait for applied AND no message.
 	@echo "waiting for databaserole/pocketid to be applied with no error ..."; \
 	for i in $$(seq 1 60); do \
