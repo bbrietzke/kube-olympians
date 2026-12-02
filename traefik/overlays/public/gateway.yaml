@@ -1,4 +1,4 @@
-# Public Gateway for brietzke.me, reached only through the Cloudflare tunnel (cloudflared/).
+# Public Gateway for brietzke.me, reached only through the Cloudflare tunnel (components/cloudflared in olympians/gitops).
 # Its listeners use port 8100, Traefik's "public" entry point, which is not on the LoadBalancer
 # (see ports.public in helm/postCertManager.yaml). The LAN Gateway traefik-gateway has no
 # listener on 8100, so internal-only routes can never be served through the tunnel.

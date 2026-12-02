@@ -72,7 +72,7 @@ ports:
           to: websecure
           scheme: https
           permanent: true
-  # Entry point for the Cloudflare tunnel (see cloudflared/). Only the traefik-public Gateway
+  # Entry point for the Cloudflare tunnel (see components/cloudflared in olympians/gitops). Only the traefik-public Gateway
   # (traefik/overlays/public) has listeners on this port, so a request arriving here can only
   # match routes attached to that Gateway, never the LAN-only traefik-gateway.
   # It is kept off the LoadBalancer on 192.168.3.200 and served only by the ClusterIP Service

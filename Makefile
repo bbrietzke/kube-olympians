@@ -12,8 +12,7 @@ include common.mk
 #   harbor               - container registry; manual (`make -C harbor helm`), needs cluster00 + traefik postCertManager
 #   forgejo              - git forge + Actions runners; manual (`make -C forgejo helm runners`), needs cluster00 + traefik postCertManager
 #   argocd               - Argo CD at argocd.faultycloud.xyz (LAN, login via Pocket ID); manual (`make -C argocd helm olympians`), needs external-secrets + traefik + forgejo.
-#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video, karpenter, monitoring
-#   cloudflared          - Cloudflare Tunnel to the traefik-public Gateway (brietzke.me); manual (`make -C cloudflared olympians`), needs traefik postCertManager
+#                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video, karpenter, monitoring, cloudflared
 #   brietzke-auth        - Pocket ID (passkey OIDC login for brietzke.me apps) at auth.brietzke.me; manual (`make -C brietzke-auth olympians publish`), needs cluster00 + cloudflared
 #
 # Per-component targets: make -C <component> help
@@ -48,7 +47,6 @@ helm: ## Install every component with Helm where a chart exists (kustomize other
 uninstall: ## Tear down everything installed by `make install` (except Cilium)
 	-$(MAKE) -C argocd uninstall-helm
 	-$(MAKE) -C brietzke-auth uninstall
-	-$(MAKE) -C cloudflared uninstall
 	-$(MAKE) -C forgejo uninstall-helm
 	-$(MAKE) -C harbor uninstall-helm
 	-$(MAKE) -C postgresql uninstall
@@ -62,7 +60,6 @@ uninstall: ## Tear down everything installed by `make install` (except Cilium)
 uninstall-helm: ## Tear down everything installed by `make helm` (except Cilium)
 	-$(MAKE) -C argocd uninstall-helm
 	-$(MAKE) -C brietzke-auth uninstall
-	-$(MAKE) -C cloudflared uninstall
 	-$(MAKE) -C forgejo uninstall-helm
 	-$(MAKE) -C harbor uninstall-helm
 	-$(MAKE) -C postgresql uninstall-helm
