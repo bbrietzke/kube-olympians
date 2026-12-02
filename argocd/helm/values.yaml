@@ -11,9 +11,9 @@ configs:
     server.insecure: true
   cm:
     url: https://argocd.faultycloud.xyz
-    # Break-glass login (user admin, password in Secret argocd-initial-admin-secret) while Pocket ID
-    # is being set up. Turn off once OIDC works: `admin.enabled: false`.
-    admin.enabled: true
+    # No local admin account: login is Pocket ID only (2026-12-02). Break-glass is kubectl, or the
+    # CLI with --core (README: "Break-glass").
+    admin.enabled: false
     # No shell into pods from the UI.
     exec.enabled: false
     # Pocket ID. $argocd-oidc:<key> reads Secret argocd-oidc (from Bitwarden, base/external-secrets.yaml),

@@ -6,7 +6,6 @@
 | --- | --- |
 | Install / upgrade | `make helm` (runs `prerequisites`: namespace and the Pocket ID client's ExternalSecret) |
 | Root Application | `make olympians` |
-| Break-glass admin password | `make password` (user `admin`, while `admin.enabled` is true) |
 | Remove | `make uninstall-helm`. The workloads Argo CD deployed **keep running** |
 
 ## Where things live
@@ -22,11 +21,11 @@
 | Resources | The chart sets no requests. Here: about 0.36 CPU and 770Mi of requests in total. The repo-server, which renders Helm and kustomize, has a 1Gi limit for its spikes. Added on 2026-12-01, when the base workers were at 33% CPU and 37% memory requested, so it fits without burst nodes. |
 | Exposure | The chart's HTTPRoute on `traefik-gateway`, LAN only. It can change everything in the cluster, so it isn't published through the tunnel. TLS ends at Traefik (`server.insecure`). |
 | Login | **Pocket ID** through Argo CD's built-in OIDC (`oidc.config`). Everyone who logs in gets `role:readonly`; members of the Pocket ID group **`argocd-admins`** get `role:admin`. The client ID and secret come from Bitwarden (`argocd/argocd-oidc/{clientID,clientSecret}`) into Secret `argocd-oidc`, which `oidc.config` references as `$argocd-oidc:…`. |
-| Break-glass | The built-in `admin` account stays on until Pocket ID login works (`make password`). Then set `admin.enabled: false` and run `make helm`. |
+| Break-glass | There is **no local `admin` account** (`admin.enabled: false` since 2026-12-02; `argocd-initial-admin-secret` deleted). If Pocket ID is down, use kubectl: edit or sync Applications directly, or `argocd --core` with a kubeconfig, which bypasses the API server and its login. |
 | CLI | `argocd login --sso` **doesn't work**: it needs an `http://localhost` callback, and Pocket ID allows only `https://` callbacks. Use the web UI, or the CLI with `--core` and a kubeconfig. |
 
 ## Pocket ID client (one-time)
-In Pocket ID: create a confidential client **"Argo CD"** with callback `https://argocd.faultycloud.xyz/auth/callback`, and a group **`argocd-admins`** with yourself in it. Put the client ID and secret in Bitwarden as `argocd/argocd-oidc/clientID` and `argocd/argocd-oidc/clientSecret`. Then run `make prerequisites`. Argo CD picks up the Secret without a restart.
+In Pocket ID: create a confidential client **"Argo CD"** with callback `https://argocd.faultycloud.xyz/auth/callback`, and a group **`argocd-admins`** with yourself in it. Put the client ID and secret in Bitwarden as `argocd/argocd-oidc/clientID` and `argocd/argocd-oidc/clientSecret`. Then run `make prerequisites` and `kubectl -n argocd rollout restart deploy/argocd-server` so the server reads the client (a Secret created after the server started isn't picked up until restart).
 
 ## Moving a component to the gitops repo
 Tested with opencost on 2026-12-01:
