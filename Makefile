@@ -2,6 +2,7 @@ include common.mk
 
 # Install order. Teardown runs in reverse.
 #   cilium               - CNI (Helm only) + LoadBalancer IP pool and L2 announcements on eth0
+#   prometheus-crds      - Prometheus Operator CRDs only, so the components below can ship monitors before Prometheus (Argo CD) exists
 #   external-snapshotter - VolumeSnapshot CRDs + controller (rook's CSI snapshots use them)
 #   ceph-external        - Rook operator + ceph-csi for the Proxmox Ceph cluster (external mode); `olympians`, after external-secrets,
 #                          connects it (cephx keys from Bitwarden) and adds ceph-rbd-hdd (default) / ceph-rbd-ssd
@@ -12,14 +13,16 @@ include common.mk
 #   forgejo              - git forge + Actions runners; manual (`make -C forgejo helm runners`), needs cluster00 + traefik postCertManager
 #   argocd               - Argo CD at argocd.faultycloud.xyz (LAN, login via Pocket ID); manual (`make -C argocd helm olympians`), needs external-secrets + traefik + forgejo.
 #                          Its root Application deploys the olympians/gitops repo on Forgejo, where these moved: opencost, cost-centers, brietzke-website, brietzke-video, karpenter, monitoring, cloudflared, harbor
-#   brietzke-auth        - Pocket ID (passkey OIDC login for brietzke.me apps) at auth.brietzke.me; manual (`make -C brietzke-auth olympians publish`), needs cluster00 + cloudflared
+#   brietzke-auth        - Pocket ID (passkey OIDC login for brietzke.me apps) at auth.brietzke.me; manual (`make -C brietzke-auth olympians publish`), needs cluster00; reached through cloudflared (Argo CD); install before argocd
 #
+# Full rebuild, from new VMs: REBUILD.md.
 # Per-component targets: make -C <component> help
 
 .PHONY: install helm uninstall uninstall-helm worker-roles
 
 install: ## Install every component with kustomize (Cilium with Helm), then apply the olympians config
 	$(MAKE) -C cilium helm olympians
+	$(MAKE) -C prometheus-crds install
 	$(MAKE) -C external-snapshotter install olympians
 	$(MAKE) -C ceph-external install
 	$(MAKE) -C traefik install
@@ -31,6 +34,7 @@ install: ## Install every component with kustomize (Cilium with Helm), then appl
 
 helm: ## Install every component with Helm where a chart exists (kustomize otherwise)
 	$(MAKE) -C cilium helm olympians
+	$(MAKE) -C prometheus-crds install
 	$(MAKE) -C external-snapshotter install olympians
 	$(MAKE) -C ceph-external install   # no Helm route
 	$(MAKE) -C traefik helm
