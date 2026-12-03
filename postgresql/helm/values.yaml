@@ -3,12 +3,13 @@
 crds:
   create: true
 
-# Operator metrics (reconciles, webhook calls, ...) scraped by kube-prometheus-stack, and the
-# official CloudNativePG Grafana dashboard as a ConfigMap the Grafana sidecar picks up (label
-# grafana_dashboard=1, any namespace). The instances are scraped by overlays/olympians/podmonitor.yaml.
+# Operator metrics (reconciles, webhook calls, ...) scraped by kube-prometheus-stack. The instances
+# are scraped by overlays/olympians/podmonitor.yaml.
+# The Grafana dashboard is NOT the chart's: olympians/gitops ships a patched copy of it (same uid,
+# components/monitoring/hack/gen-cnpg-dashboard.py) whose operator-error panels count recent errors
+# instead of the running total. Two dashboards with the same uid conflict, so keep this off, and
+# when CHART_VERSION changes, regenerate that copy from the same version.
 monitoring:
   podMonitorEnabled: true
   grafanaDashboard:
-    create: true
-    labels:
-      grafana_dashboard: "1"
+    create: false

@@ -3,6 +3,7 @@ include ../common.mk
 NAMESPACE     := cnpg-system
 CHART_REPO    := https://cloudnative-pg.github.io/charts
 CHART_VERSION := 0.29.2
+# Keep CHART_VERSION in olympians/gitops components/monitoring/hack/gen-cnpg-dashboard.py equal to this.
 # CloudNativePG v1.30.2 (kustomize manifest in overlays/install, chart 0.29.2 for Helm), plus the
 # Barman Cloud plugin v0.16.0 (overlays/plugin-barman-cloud) on either route.
 

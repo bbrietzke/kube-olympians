@@ -231,7 +231,7 @@ Added on 2026-12-01, after a day with no replica and no backups went unnoticed (
 | --- | --- |
 | Instance metrics | `overlays/olympians/podmonitor.yaml` scrapes each cluster00 instance's exporter (port `metrics`, :9187) as job `db/cluster00`: replication, WAL archiving, backups, databases (85 `cnpg_*` metrics). CNPG 1.30 deprecates the Cluster's own `enablePodMonitor` in favour of a PodMonitor like this. |
 | Operator metrics | `monitoring.podMonitorEnabled` in `helm/values.yaml` (job `cnpg-system/cnpg-cloudnative-pg`). |
-| Dashboard | Grafana → **CloudNativePG** (https://grafana.faultycloud.xyz/d/cloudnative-pg), the official one, created by the operator chart (`monitoring.grafanaDashboard`). |
+| Dashboard | Grafana → **CloudNativePG** (https://grafana.faultycloud.xyz/d/cloudnative-pg). Since 2026-12-03 it's deployed by Argo CD from olympians/gitops (`components/monitoring/hack/gen-cnpg-dashboard.py`): the operator chart's dashboard with its operator-error panels counting recent errors instead of the running total, which had kept the Health row red after a few seconds of errors. The chart's copy is off (`monitoring.grafanaDashboard.create: false`). When `CHART_VERSION` changes, regenerate it there from the same version. |
 | Alerts | `overlays/olympians/prometheusrule.yaml`, sent to Pushover. See the table below. |
 
 | Alert | Fires when | Severity |
