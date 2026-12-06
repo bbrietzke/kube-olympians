@@ -94,6 +94,10 @@ gitea:
       ENABLED: true
       DEFAULT_INTERVAL: 1h             # GitHub pull mirrors sync hourly by default
       MIN_INTERVAL: 10m
+    webhook:
+      # Webhooks may go to the internet, plus exactly one in-cluster host: olympians/gitops
+      # components/kagent's code-review bridge (a system webhook for pull requests).
+      ALLOWED_HOST_LIST: external,code-review.kagent.svc.cluster.local
     migrations:
       # Pull mirrors / migrations only from GitHub.
       ALLOWED_DOMAINS: github.com,*.github.com,*.githubusercontent.com
