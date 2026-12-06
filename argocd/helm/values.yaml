@@ -38,6 +38,17 @@ configs:
       type: helm
       url: ghcr.io/sergelogvinov/charts
       enableOCI: "true"
+    # kagent and Agent Substrate (olympians/gitops apps/kagent*.yaml).
+    ghcr-kagent:
+      name: ghcr-kagent
+      type: helm
+      url: ghcr.io/kagent-dev/kagent/helm
+      enableOCI: "true"
+    ghcr-kagent-substrate:
+      name: ghcr-kagent-substrate
+      type: helm
+      url: ghcr.io/kagent-dev/substrate/helm
+      enableOCI: "true"
 
 # Not needed: OIDC goes straight to Pocket ID, and there's nowhere to send notifications yet.
 dex:
