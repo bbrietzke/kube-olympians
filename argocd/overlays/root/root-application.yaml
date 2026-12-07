@@ -1,6 +1,8 @@
 # The one Application this repo defines: it deploys every Application manifest in apps/ of the
 # olympians/gitops repo on Forgejo ("app of apps"). Everything else Argo CD manages is defined
-# there. The repo is public, so Argo CD needs no credentials to read it.
+# there. The repo is public, so Argo CD needs no credentials to read it. Argo CD reads it at
+# Forgejo's in-cluster Service, not git.faultycloud.xyz, so it depends on neither LAN DNS nor the
+# Gateway (nor Cloudflare, should Forgejo's web name move to brietzke.me).
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -9,7 +11,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://git.faultycloud.xyz/olympians/gitops.git
+    repoURL: http://forgejo-http.forgejo.svc:3000/olympians/gitops.git
     targetRevision: main
     path: apps
   destination:
